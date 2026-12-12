@@ -1,17 +1,202 @@
 import express from 'express';
-import contactRoutes from './routes/public/contact.routes.js';
+import cors from 'cors';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
 
+// Public route modules
+import contactRoutes from './routes/public/contact.routes.js';
+import newsRoutes from './routes/public/news.routes.js';
+import projectsRoutes from './routes/public/projects.routes.js';
+import partnerApplicationsRoutes from './routes/public/partnerApplications.routes.js';
+import donationsRoutes from './routes/public/donations.routes.js';
+import newsletterRoutes from './routes/public/newsletter.routes.js';
+
+// Admin route modules
+import adminDashboardRoutes from './routes/admin/dashboard.routes.js';
+import adminSocialMediaRoutes from './routes/admin/socialMedia.routes.js';
+import adminMessagesRoutes from './routes/admin/messages.routes.js';
+import adminSchoolsRoutes from './routes/admin/schools.routes.js';
+import adminStudentsRoutes from './routes/admin/students.routes.js';
+import adminUsersRoutes from './routes/admin/users.routes.js';
+import adminProfileRoutes from './routes/admin/profile.routes.js';
+import adminSettingsRoutes from './routes/admin/settings.routes.js';
+import adminGroupsRoutes from './routes/admin/groups.routes.js';
+import adminMentorsRoutes from './routes/admin/mentors.routes.js';
+import adminStudentDetailRoutes from './routes/admin/studentDetail.routes.js';
+
+const prisma = new PrismaClient();
 const app = express();
 const PORT = process.env.PORT || 5000;
+const JWT_SECRET = process.env.JWT_ACCESS_SECRET || 'dev-only-change-me';
 
+// ─────────────────────────────────────────────────────────────
+// MIDDLEWARE
+// ─────────────────────────────────────────────────────────────
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:3000',
+    'http://127.0.0.1:5173',
+  ],
+  credentials: true,
+}));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// ─────────────────────────────────────────────────────────────
+// HEALTH
+// ─────────────────────────────────────────────────────────────
 app.get('/api/v1/health', (_req, res) => {
-  res.json({
-    status: 'ok',
-    service: 'ytgp-backend',
-    time: new Date().toISOString(),
-  });
+  res.json({ status: 'ok', service: 'ytgp-backend', time: new Date().toISOString() });
 });
+
+app.get('/api/v1/health/db', async (_req, res) => {
+  try {
+    const rows = await prisma.$queryRaw`
+      SELECT current_database() AS db,
+             (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public') AS table_count
+    `;
+    res.json({ status: 'ok', ...rows[0] });
+  } catch (err) {
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// AUTH — LOGIN
+// ─────────────────────────────────────────────────────────────
+app.post('/api/v1/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    if (!email || !password) {
+      return res.status(400).json({ error: 'email and password are required' });
+    }
+
+    const user = await prisma.users.findUnique({
+      where: { email: String(email).toLowerCase().trim() },
+      include: {
+        user_roles: {
+          include: {
+            roles: {
+              include: {
+                role_permissions: { include: { permissions: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) return res.status(401).json({ error: 'Invalid email or password' });
+    if (!user.is_active) return res.status(403).json({ error: 'Account is deactivated' });
+
+    const ok = await bcrypt.compare(password, user.password_hash);
+    if (!ok) return res.status(401).json({ error: 'Invalid email or password' });
+
+    const roles = user.user_roles.map((ur) => ur.roles.name);
+    const permSet = new Set();
+    for (const ur of user.user_roles) {
+      for (const rp of ur.roles.role_permissions) permSet.add(rp.permissions.key);
+    }
+    const permissions = Array.from(permSet);
+
+    const accessToken = jwt.sign(
+      { sub: user.id, roles, permissions, typ: 'access' },
+      JWT_SECRET,
+      { expiresIn: '8h' }
+    );
+
+    await prisma.users.update({
+      where: { id: user.id },
+      data: { last_login_at: new Date(), failed_login_attempts: 0 },
+    });
+
+    res.json({
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.full_name,
+        roles,
+        permissions,
+      },
+      accessToken,
+    });
+  } catch (err) {
+    console.error('login_error', err);
+    res.status(500).json({ error: 'Internal error', message: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// PUBLIC — SOCIAL MEDIA (only active)
+// ─────────────────────────────────────────────────────────────
+app.get('/api/v1/social-media', async (_req, res) => {
+  try {
+    const links = await prisma.social_media_links.findMany({
+      where: { is_active: true },
+      orderBy: [{ display_order: 'asc' }, { created_at: 'asc' }],
+      select: {
+        id: true,
+        platform_name: true,
+        profile_url: true,
+        icon_name: true,
+      },
+    });
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json(links);
+  } catch (err) {
+    res.status(500).json({ error: 'Internal error', message: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// PUBLIC MODULAR ROUTES
+// ─────────────────────────────────────────────────────────────
 app.use('/api/v1', contactRoutes);
+app.use('/api/v1', newsRoutes);
+app.use('/api/v1', projectsRoutes);
+app.use('/api/v1', partnerApplicationsRoutes);
+app.use('/api/v1', donationsRoutes);
+app.use('/api/v1', newsletterRoutes);
+
+// ─────────────────────────────────────────────────────────────
+// ADMIN MODULAR ROUTES
+// ─────────────────────────────────────────────────────────────
+app.use('/api/v1', adminDashboardRoutes);
+app.use('/api/v1', adminSocialMediaRoutes);
+app.use('/api/v1', adminMessagesRoutes);
+app.use('/api/v1', adminSchoolsRoutes);
+app.use('/api/v1', adminStudentsRoutes);
+app.use('/api/v1', adminUsersRoutes);
+app.use('/api/v1', adminProfileRoutes);
+app.use('/api/v1', adminSettingsRoutes);
+app.use('/api/v1', adminGroupsRoutes);
+app.use('/api/v1', adminMentorsRoutes);
+app.use('/api/v1', adminStudentDetailRoutes);
+
+// ─────────────────────────────────────────────────────────────
+// 404 + ERROR
+// ─────────────────────────────────────────────────────────────
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not found', path: req.originalUrl });
+});
+
+app.use((err, _req, res, _next) => {
+  console.error('unhandled_error', err);
+  res.status(500).json({ error: 'Internal error', message: err.message });
+});
+
+// ─────────────────────────────────────────────────────────────
+// START
+// ─────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
-  console.log(`YTGP backend listening on http://localhost:${PORT}/api/v1`);
+  console.log('YTGP backend listening on http://localhost:' + PORT + '/api/v1');
+});
+
+process.on('SIGINT', async () => {
+  await prisma.$disconnect();
+  process.exit(0);
 });

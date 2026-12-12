@@ -1,6 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useState, useEffect } from 'react';
 import { ArrowRight, Compass, Lightbulb, RefreshCw, Award, Users, Heart } from 'lucide-react';
+
+const HERO_IMAGES = [
+  'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&q=80&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=800&q=80&auto=format&fit=crop',
+];
 
 const STAGE_KEYS = [
   { n: 1, key: 'stage1', icon: Compass },
@@ -10,42 +19,120 @@ const STAGE_KEYS = [
   { n: 5, key: 'stage5', icon: Users },
 ];
 
-const MODULE_KEYS = [
-  'module1', 'module2', 'module3', 'module4', 'module5', 'module6',
-  'module7', 'module8', 'module9', 'module10', 'module11', 'module12'
-];
-
 export default function Home() {
   const { t } = useTranslation();
+  const [rightIndex, setRightIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setRightIndex((prev) => (prev + 1) % HERO_IMAGES.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <>
       {/* HERO */}
-      <section className="relative bg-gradient-to-br from-sky-500 via-sky-600 to-sky-800 text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,_white,_transparent_60%)]" />
-        <div className="relative max-w-7xl mx-auto px-4 py-24 md:py-32">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6">
-              {t('hero.headline1')}<br />
-              {t('hero.headline2')}<br />
-              {t('hero.headline3')}<br />
-              {t('hero.headline4')}
-            </h1>
-            <p className="text-lg md:text-xl text-sky-50 mb-8 max-w-2xl">
-              {t('hero.subtitle')}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/programs" className="inline-flex items-center gap-2 bg-white text-sky-600 px-6 py-3 rounded-lg font-semibold hover:bg-sky-50 transition">
-                {t('hero.ctaPrimary')}
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-              <Link to="/about" className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-sky-600 transition">
-                {t('hero.ctaSecondary')}
-              </Link>
-              <Link to="/contact" className="inline-flex items-center gap-2 bg-emerald-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-emerald-600 transition">
-                <Heart className="w-5 h-5" />
-                {t('hero.ctaDonate')}
-              </Link>
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-sky-600 via-sky-700 to-sky-900" />
+
+        {HERO_IMAGES.map((img, i) => (
+          <div
+            key={`bg-${i}`}
+            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-[1500ms] ease-in-out ${
+              i === rightIndex ? 'opacity-60' : 'opacity-0'
+            }`}
+            style={{ backgroundImage: `url('${img}')` }}
+          />
+        ))}
+
+        <div className="absolute inset-0 bg-gradient-to-br from-sky-600/75 via-sky-700/75 to-sky-900/85" />
+
+        <div className="relative max-w-7xl mx-auto px-4 py-20 md:py-28">
+          <div className="grid lg:grid-cols-2 gap-10 items-stretch">
+            {/* LEFT — text directly on the hero background */}
+            <div className="relative p-2 md:p-4 lg:p-6">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6 text-white drop-shadow-lg">
+                {t('hero.headline1')}<br />
+                {t('hero.headline2')}<br />
+                {t('hero.headline3')}<br />
+                {t('hero.headline4')}
+              </h1>
+              <p className="text-base md:text-lg text-sky-50 mb-8 drop-shadow-md">
+                {t('hero.subtitle')}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/programs" className="inline-flex items-center gap-2 bg-white text-sky-600 px-5 py-2.5 rounded-lg font-semibold hover:bg-sky-50 transition shadow-lg">
+                  {t('hero.ctaPrimary')}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link to="/about" className="inline-flex items-center gap-2 border-2 border-white text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-white hover:text-sky-600 transition shadow-lg">
+                  {t('hero.ctaSecondary')}
+                </Link>
+                <Link to="/contact" className="inline-flex items-center gap-2 bg-emerald-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-emerald-600 transition shadow-lg">
+                  <Heart className="w-4 h-4" />
+                  {t('hero.ctaDonate')}
+                </Link>
+              </div>
+            </div>
+
+            {/* RIGHT — image carousel with tint overlay + donation card */}
+            <div className="relative h-[400px] lg:h-auto min-h-[400px] rounded-2xl overflow-hidden shadow-2xl border border-white/20">
+              <div className="relative w-full h-full">
+                {HERO_IMAGES.map((img, i) => (
+                  <img
+                    key={`fg-${i}`}
+                    src={img}
+                    alt="Youth transformation"
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+                      i === rightIndex ? 'opacity-100' : 'opacity-0'
+                    }`}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                  />
+                ))}
+              </div>
+
+              {/* Tint overlay — darkens image and adds blue wash */}
+              <div className="absolute inset-0 bg-gradient-to-br from-sky-900/60 via-slate-900/50 to-slate-900/70" />
+
+              {/* Donation card overlay */}
+              <div className="absolute inset-0 flex items-center justify-center p-4 md:p-6 z-20">
+                <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-6 md:p-8 shadow-2xl max-w-sm w-full border border-white/40">
+                  <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center mb-4 mx-auto">
+                    <Heart className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white text-center mb-2">
+                    {t('donate.heading')}
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 text-center mb-6">
+                    {t('donate.subtitle')}
+                  </p>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center justify-center gap-2 w-full bg-emerald-500 text-white px-5 py-3 rounded-lg font-semibold hover:bg-emerald-600 transition"
+                  >
+                    {t('donate.cta')}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <p className="text-xs text-center text-gray-500 dark:text-gray-500 mt-3">
+                    Every contribution fuels a young person's transformation.
+                  </p>
+                </div>
+              </div>
+
+              {/* Indicator dots */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-30">
+                {HERO_IMAGES.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setRightIndex(i)}
+                    className={`h-2 rounded-full transition-all ${
+                      i === rightIndex ? 'bg-white w-8' : 'bg-white/50 w-2'
+                    }`}
+                    aria-label={`Show image ${i + 1}`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>

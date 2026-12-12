@@ -2,11 +2,260 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────
+   GLOBAL RESET
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --brand-blue: #0ea5e9;
+  --brand-green: #10b981;
+}
+
 html, body, #root {
-  height: 100%%;
+  height: 100%;
   margin: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #ffffff;
+  color: #111827;
 }
+
+.dark body {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+/* Prevent any element from breaking out horizontally */
+* {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+img, svg, video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Long words (emails, URLs, Kinyarwanda compound words) don't overflow */
+p, h1, h2, h3, h4, h5, h6, a, span, td, th, li {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE TYPOGRAPHY — scales down on small phones
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 374px) {
+  html { font-size: 14px; }
+}
+
+@media (min-width: 375px) and (max-width: 767px) {
+  html { font-size: 15px; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SMALL PHONES (≤ 374px) — extra-condensed layout
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 374px) {
+  /* Headings */
+  h1 { font-size: 1.75rem !important; line-height: 1.15 !important; }
+  h2 { font-size: 1.4rem !important; line-height: 1.2 !important; }
+  h3 { font-size: 1.15rem !important; }
+
+  /* Containers */
+  .container, .max-w-7xl, .max-w-6xl, .max-w-5xl, .max-w-4xl, .max-w-3xl, .max-w-2xl {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  /* Hero section padding */
+  section { padding-left: 0 !important; padding-right: 0 !important; }
+
+  /* Buttons — full-width on tiny screens */
+  .hero-buttons a, .cta-buttons a { width: 100%; justify-content: center; }
+
+  /* Cards — reduce padding */
+  .card, [class*="rounded-2xl"], [class*="rounded-xl"] {
+    padding: 0.75rem !important;
+  }
+
+  /* Modals — full width, less padding */
+  .fixed.inset-0 > div > div {
+    padding: 0.75rem !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   STANDARD PHONES (375–767px) — mobile-first refinements
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  h1 { font-size: 2rem !important; line-height: 1.2 !important; }
+  h2 { font-size: 1.65rem !important; line-height: 1.25 !important; }
+
+  /* Hero — single column, no side-by-side */
+  .grid { gap: 1rem !important; }
+
+  /* Prevent double-padding */
+  .py-20 { padding-top: 2.5rem !important; padding-bottom: 2.5rem !important; }
+  .py-16 { padding-top: 2rem !important; padding-bottom: 2rem !important; }
+  .py-12 { padding-top: 1.75rem !important; padding-bottom: 1.75rem !important; }
+
+  /* Hero right-side card — reduce size */
+  .max-w-sm { max-width: 100% !important; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ADMIN TABLES → CARDS on mobile (below 768px)
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* Hide table headers */
+  .admin-table thead { display: none; }
+
+  /* Table becomes block; each row becomes a card */
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table tr {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  .dark .admin-table tr {
+    background: #1e293b;
+    border-color: #334155;
+  }
+
+  .admin-table td {
+    padding: 0.35rem 0;
+    border: none !important;
+    text-align: left !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.875rem;
+    gap: 0.5rem;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+  .dark .admin-table td::before {
+    color: #94a3b8;
+  }
+
+  /* Hide data-label pseudo when there's no attribute */
+  .admin-table td:not([data-label])::before {
+    display: none;
+  }
+
+  /* Modals — nearly full screen on mobile */
+  .fixed.inset-0 .max-w-lg,
+  .fixed.inset-0 .max-w-xl,
+  .fixed.inset-0 .max-w-2xl,
+  .fixed.inset-0 .max-w-3xl {
+    max-width: 95vw !important;
+    margin: 0.5rem;
+  }
+
+  /* Two-column modal content → single column */
+  .fixed.inset-0 .grid.md\:grid-cols-2,
+  .fixed.inset-0 .grid.md\:grid-cols-3 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TABLETS (768–1023px) — 2-column grids stay, tables return
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .py-20 { padding-top: 3.5rem !important; padding-bottom: 3.5rem !important; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ADMIN SIDEBAR — auto-collapse between 1024–1279px
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Sidebar takes less space on smaller laptops */
+  aside[class*="w-64"] {
+    width: 220px !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HEADER — reduce spacing on small laptops
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 1279px) {
+  /* Prevent nav from overflowing if labels are long (RW/FR) */
+  header nav {
+    gap: 0.75rem !important;
+  }
+  header nav a {
+    font-size: 0.8rem !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LARGE SCREENS (1920px+) — content stays readable
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 1920px) {
+  /* Slightly wider container on very large displays */
+  .max-w-7xl { max-width: 1400px !important; }
+}
+
+@media (min-width: 2560px) {
+  /* 2K / 4K — even wider, but still comfortable */
+  .max-w-7xl { max-width: 1600px !important; }
+  html { font-size: 18px; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TOUCH TARGETS — easier taps on touch devices
+   ───────────────────────────────────────────────────────────── */
+@media (pointer: coarse) {
+  button, a, [role="button"] {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ACCESSIBILITY — reduced motion
+   ───────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SCROLLBAR — subtle, matches theme
+   ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.dark ::-webkit-scrollbar-thumb { background: #475569; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }

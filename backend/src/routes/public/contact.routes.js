@@ -29,6 +29,8 @@ router.post('/contact', async (req, res) => {
     }
 
     console.log('contact_body_received', JSON.stringify(req.body));
+console.log('[CONTACT DEBUG] req.body =', JSON.stringify(req.body));
+console.log('[CONTACT DEBUG] req.headers.content-type =', req.headers['content-type']);
 const { fullName, email, subject, message } = req.body || {};
 
     if (!fullName || String(fullName).trim().length < 2) {
