@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "about": "À propos",
+    "journey": "Parcours de transformation",
+    "programs": "Programmes",
+    "projects": "Projets",
+    "news": "Actualités",
+    "partners": "Partenaires",
+    "contact": "Contact",
+    "login": "Connexion",
+    "donate": "Faire un don"
+  },
+  "hero": {
+    "headline1": "Transformer l'état d'esprit.",
+    "headline2": "Autonomiser la personne.",
+    "headline3": "Changer le comportement.",
+    "headline4": "Construire l'avenir.",
+    "subtitle": "Autonomiser les jeunes au Rwanda pour qu'ils découvrent leur potentiel, surmontent les défis et contribuent positivement à leurs communautés.",
+    "ctaPrimary": "Découvrir nos programmes",
+    "ctaSecondary": "En savoir plus sur YTGP",
+    "ctaDonate": "Faire un don"
+  },
+  "intro": {
+    "heading": "Construire un avenir grâce à la transformation personnelle",
+    "body": "YTGP est une initiative structurée de transformation personnelle et de développement axée sur les élèves du secondaire.",
+    "cta": "Découvrir qui nous sommes"
+  },
+  "philosophy": {
+    "heading": "Notre philosophie",
+    "quote": "Les défis auxquels les jeunes sont confrontés ne doivent pas déterminer ce qu'ils deviennent. Ce qui compte, c'est la façon dont ils comprennent ces défis, y répondent et assument la responsabilité de façonner leur avenir.",
+    "p1Title": "Structuré, pas motivationnel",
+    "p1Body": "YTGP est un parcours complet de transformation personnelle, et non un simple événement de motivation.",
+    "p2Title": "L'identité d'abord",
+    "p2Body": "Nous aidons les élèves à découvrir qui ils sont avant de leur demander de changer de comportement.",
+    "p3Title": "Responsabilité",
+    "p3Body": "Les élèves s'approprient leur avenir grâce à une responsabilité personnelle guidée.",
+    "cta": "Explorer notre philosophie"
+  },
+  "journey": {
+    "heading": "Notre parcours de transformation",
+    "subtitle": "Cinq étapes, chacune s'appuyant sur la précédente.",
+    "stage1": "Découvrir",
+    "stage1Desc": "Découverte de soi : Qui suis-je ?",
+    "stage2": "Comprendre",
+    "stage2Desc": "Compréhension de soi : Qu'est-ce qui me façonne ?",
+    "stage3": "Transformer",
+    "stage3Desc": "Changement de comportement : Que dois-je changer ?",
+    "stage4": "Autonomiser",
+    "stage4Desc": "Autonomisation personnelle : Que puis-je faire ?",
+    "stage5": "Contribuer",
+    "stage5Desc": "Contribution positive : Comment puis-je redonner ?",
+    "cta": "En savoir plus sur le parcours"
+  },
+  "programs": {
+    "heading": "Des programmes qui construisent des avenirs plus solides",
+    "subtitle": "Douze modules d'apprentissage essentiels guidant la transformation de chaque élève.",
+    "cta": "Explorer tous les programmes"
+  },
+  "projects": {
+    "heading": "Transformer la transformation en action",
+    "subtitle": "De vrais programmes mis en œuvre dans de vraies écoles avec de vrais élèves.",
+    "cta": "Explorer nos projets"
+  },
+  "partners": {
+    "heading": "Ensemble, nous pouvons construire des avenirs plus solides",
+    "subtitle": "Nous accueillons les partenariats avec les écoles, les institutions professionnelles, les organisations de jeunesse et les professionnels individuels.",
+    "cta": "Devenir partenaire"
+  },
+  "news": {
+    "heading": "Dernières nouvelles et histoires",
+    "empty": "Aucune actualité publiée pour l'instant. Revenez bientôt.",
+    "cta": "Voir toutes les actualités"
+  },
+  "donate": {
+    "heading": "Investir dans l'avenir d'un jeune",
+    "subtitle": "Votre soutien rend la transformation possible.",
+    "cta": "Faire un don à YTGP"
+  },
+  "contactCTA": {
+    "heading": "Faites partie de la transformation",
+    "text": "Rejoignez-nous pour autonomiser les jeunes afin qu'ils découvrent leur potentiel, assument la responsabilité de leur avenir et contribuent positivement à la société.",
+    "ctaContact": "Contactez-nous",
+    "ctaPartner": "Devenir partenaire",
+    "ctaSupport": "Soutenir YTGP"
+  },
+  "footer": {
+    "tagline": "Un parcours structuré de transformation personnelle et de développement pour les élèves du secondaire.",
+    "quickLinks": "Liens rapides",
+    "usefulInfo": "Informations utiles",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions générales",
+    "safeguarding": "Protection",
+    "complaints": "Plaintes et commentaires",
+    "faq": "Questions fréquentes",
+    "accessibility": "Accessibilité",
+    "contact": "Contact",
+    "followUs": "Suivre YTGP",
+    "socialEmpty": "Nos pages de médias sociaux sont en cours de configuration. Revenez bientôt.",
+    "socialError": "Liens sociaux indisponibles pour le moment.",
+    "address": "Kigali, Rwanda",
+    "copyright": "Youth Transformation and Guidance Program. Tous droits réservés."
+  },
+  "language": {
+    "label": "Langue",
+    "en": "Anglais",
+    "rw": "Kinyarwanda",
+    "fr": "Français"
+  },
+  "theme": {
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  }
+}

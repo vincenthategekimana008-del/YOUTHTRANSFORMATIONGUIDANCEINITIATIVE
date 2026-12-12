@@ -1,0 +1,1671 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model academic_terms {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String   @db.VarChar(100)
+  starts_on  DateTime @db.Date
+  ends_on    DateTime @db.Date
+  is_active  Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model announcements {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title        String   @db.VarChar(255)
+  body         String
+  audience     String   @default("ALL") @db.VarChar(30)
+  school_id    String?  @db.Uuid
+  is_published Boolean  @default(true)
+  published_at DateTime @default(now()) @db.Timestamptz(6)
+  created_by   String?  @db.Uuid
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  users        users?   @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_ann_creator")
+  schools      schools? @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_ann_school")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model approval_actions {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  request_id        String            @db.Uuid
+  step_order        Int
+  actor_id          String            @db.Uuid
+  action            String            @db.VarChar(20)
+  comment           String?
+  acted_at          DateTime          @default(now()) @db.Timestamptz(6)
+  users             users             @relation(fields: [actor_id], references: [id], onUpdate: NoAction, map: "fk_act_actor")
+  approval_requests approval_requests @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_act_request")
+
+  @@index([request_id], map: "idx_act_request")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model approval_requests {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workflow_id        String             @db.Uuid
+  target_type        String             @db.VarChar(50)
+  target_id          String             @db.Uuid
+  current_step       Int                @default(1)
+  status             String             @default("PENDING") @db.VarChar(20)
+  requested_by       String             @db.Uuid
+  created_at         DateTime           @default(now()) @db.Timestamptz(6)
+  completed_at       DateTime?          @db.Timestamptz(6)
+  approval_actions   approval_actions[]
+  users              users              @relation(fields: [requested_by], references: [id], onUpdate: NoAction, map: "fk_arq_user")
+  approval_workflows approval_workflows @relation(fields: [workflow_id], references: [id], onUpdate: NoAction, map: "fk_arq_workflow")
+
+  @@index([status], map: "idx_arq_status")
+  @@index([target_type, target_id], map: "idx_arq_target")
+}
+
+model approval_steps {
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workflow_id         String             @db.Uuid
+  step_order          Int
+  name                String             @db.VarChar(255)
+  required_permission String             @db.VarChar(100)
+  is_final            Boolean            @default(false)
+  approval_workflows  approval_workflows @relation(fields: [workflow_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_as_workflow")
+
+  @@unique([workflow_id, step_order], map: "uniq_as_workflow_order")
+}
+
+model approval_workflows {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code              String              @unique(map: "uniq_aw_code") @db.VarChar(50)
+  name              String              @db.VarChar(255)
+  description       String?
+  is_active         Boolean             @default(true)
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  approval_requests approval_requests[]
+  approval_steps    approval_steps[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model articles {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug         String    @unique(map: "uniq_articles_slug") @db.VarChar(150)
+  title_en     String    @db.VarChar(255)
+  title_rw     String?   @db.VarChar(255)
+  title_fr     String?   @db.VarChar(255)
+  body_en      String?
+  body_rw      String?
+  body_fr      String?
+  category     String    @default("NEWS") @db.VarChar(50)
+  cover_image  String?   @db.VarChar(500)
+  is_featured  Boolean   @default(false)
+  is_published Boolean   @default(false)
+  published_at DateTime? @db.Timestamptz(6)
+  author_id    String?   @db.Uuid
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  users        users?    @relation(fields: [author_id], references: [id], onUpdate: NoAction, map: "fk_articles_author")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model attendance {
+  session_id  String   @db.Uuid
+  student_id  String   @db.Uuid
+  status      String   @db.VarChar(20)
+  notes       String?
+  recorded_by String?  @db.Uuid
+  recorded_at DateTime @default(now()) @db.Timestamptz(6)
+  users       users?   @relation(fields: [recorded_by], references: [id], onUpdate: NoAction, map: "fk_att_recorder")
+  sessions    sessions @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_att_session")
+  students    students @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_att_student")
+
+  @@id([session_id, student_id])
+}
+
+model audit_logs {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actor_id    String?  @db.Uuid
+  action      String   @db.VarChar(100)
+  target_type String   @db.VarChar(50)
+  target_id   String?  @db.Uuid
+  metadata    Json?
+  ip_address  String?  @db.VarChar(64)
+  user_agent  String?  @db.VarChar(500)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  users       users?   @relation(fields: [actor_id], references: [id], onUpdate: NoAction, map: "fk_audit_actor")
+
+  @@index([actor_id], map: "idx_audit_actor")
+  @@index([created_at(sort: Desc)], map: "idx_audit_created")
+  @@index([target_type, target_id], map: "idx_audit_target")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model background_jobs {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  job_type      String    @db.VarChar(100)
+  payload       Json      @default("{}")
+  status        String    @default("QUEUED") @db.VarChar(20)
+  attempts      Int       @default(0)
+  max_attempts  Int       @default(3)
+  scheduled_for DateTime  @default(now()) @db.Timestamptz(6)
+  started_at    DateTime? @db.Timestamptz(6)
+  finished_at   DateTime? @db.Timestamptz(6)
+  last_error    String?
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model backup_records {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  backup_type      String          @db.VarChar(30)
+  started_at       DateTime        @db.Timestamptz(6)
+  finished_at      DateTime?       @db.Timestamptz(6)
+  status           String          @default("RUNNING") @db.VarChar(20)
+  size_bytes       BigInt?
+  storage_location String?         @db.VarChar(255)
+  notes            String?
+  restore_tests    restore_tests[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model case_assignments {
+  id                                        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  safeguarding_report_id                    String               @db.Uuid
+  assigned_to                               String               @db.Uuid
+  assigned_by                               String               @db.Uuid
+  assigned_at                               DateTime             @default(now()) @db.Timestamptz(6)
+  role_in_case                              String               @default("LEAD") @db.VarChar(30)
+  ends_at                                   DateTime?            @db.Timestamptz(6)
+  notes                                     String?
+  users_case_assignments_assigned_byTousers users                @relation("case_assignments_assigned_byTousers", fields: [assigned_by], references: [id], onUpdate: NoAction, map: "fk_ca_by")
+  safeguarding_reports                      safeguarding_reports @relation(fields: [safeguarding_report_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_ca_report")
+  users_case_assignments_assigned_toTousers users                @relation("case_assignments_assigned_toTousers", fields: [assigned_to], references: [id], onUpdate: NoAction, map: "fk_ca_to")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model case_closures {
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  safeguarding_report_id String               @unique(map: "uniq_cc_report") @db.Uuid
+  closed_by              String               @db.Uuid
+  closed_at              DateTime             @default(now()) @db.Timestamptz(6)
+  closure_reason         String               @db.VarChar(50)
+  outcome_summary        String
+  follow_up_required     Boolean              @default(false)
+  users                  users                @relation(fields: [closed_by], references: [id], onUpdate: NoAction, map: "fk_cc_by")
+  safeguarding_reports   safeguarding_reports @relation(fields: [safeguarding_report_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cc_report")
+}
+
+model case_disclosures {
+  id                        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  safeguarding_report_id    String               @db.Uuid
+  disclosed_to_name         String               @db.VarChar(255)
+  disclosed_to_relationship String?              @db.VarChar(50)
+  disclosed_at              DateTime             @default(now()) @db.Timestamptz(6)
+  disclosed_by              String               @db.Uuid
+  consent_given             Boolean?
+  consent_document_key      String?              @db.VarChar(500)
+  notes                     String?
+  users                     users                @relation(fields: [disclosed_by], references: [id], onUpdate: NoAction, map: "fk_cd_by")
+  safeguarding_reports      safeguarding_reports @relation(fields: [safeguarding_report_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cd_report")
+}
+
+model case_follow_ups {
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  safeguarding_report_id String               @db.Uuid
+  followed_by            String               @db.Uuid
+  followed_at            DateTime             @default(now()) @db.Timestamptz(6)
+  summary                String
+  next_action            String?
+  next_action_due        DateTime?            @db.Date
+  users                  users                @relation(fields: [followed_by], references: [id], onUpdate: NoAction, map: "fk_cf_by")
+  safeguarding_reports   safeguarding_reports @relation(fields: [safeguarding_report_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cf_report")
+
+  @@index([safeguarding_report_id], map: "idx_cf_report")
+}
+
+model cells {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sector_id  String     @db.Uuid
+  name       String     @db.VarChar(100)
+  created_at DateTime   @default(now()) @db.Timestamptz(6)
+  sectors    sectors    @relation(fields: [sector_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cells_sector")
+  villages   villages[]
+
+  @@index([sector_id], map: "idx_cells_sector")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model committee_memberships {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  committee_id String     @db.Uuid
+  user_id      String     @db.Uuid
+  role         String     @default("MEMBER") @db.VarChar(50)
+  starts_on    DateTime   @default(dbgenerated("CURRENT_DATE")) @db.Date
+  ends_on      DateTime?  @db.Date
+  created_at   DateTime   @default(now()) @db.Timestamptz(6)
+  committees   committees @relation(fields: [committee_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cm_committee")
+  users        users      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cm_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model committees {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                  String                  @unique(map: "uniq_committees_code") @db.VarChar(50)
+  name                  String                  @db.VarChar(255)
+  committee_type        String                  @db.VarChar(30)
+  description           String?
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  committee_memberships committee_memberships[]
+}
+
+model community_comments {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  post_id         String          @db.Uuid
+  author_id       String          @db.Uuid
+  body            String
+  created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  users           users           @relation(fields: [author_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_comment_author")
+  community_posts community_posts @relation(fields: [post_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_comment_post")
+
+  @@index([post_id], map: "idx_comment_post")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model community_posts {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  author_id          String               @db.Uuid
+  title              String?              @db.VarChar(255)
+  body               String
+  image_key          String?              @db.VarChar(500)
+  visibility         String               @default("MEMBERS") @db.VarChar(20)
+  moderation_status  String               @default("APPROVED") @db.VarChar(20)
+  created_at         DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime             @default(now()) @db.Timestamptz(6)
+  community_comments community_comments[]
+  users              users                @relation(fields: [author_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_post_author")
+
+  @@index([created_at(sort: Desc)], map: "idx_post_created")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model complaints {
+  id                                           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference_code                               String    @unique(map: "uniq_cpl_reference") @db.VarChar(50)
+  complaint_type                               String    @db.VarChar(30)
+  is_anonymous                                 Boolean   @default(false)
+  submitted_by_user_id                         String?   @db.Uuid
+  submitted_by_name                            String?   @db.VarChar(255)
+  submitted_by_email                           String?   @db.VarChar(255)
+  subject                                      String    @db.VarChar(255)
+  description                                  String
+  related_school_id                            String?   @db.Uuid
+  related_student_id                           String?   @db.Uuid
+  status                                       String    @default("NEW") @db.VarChar(20)
+  priority                                     String    @default("NORMAL") @db.VarChar(20)
+  resolved_at                                  DateTime? @db.Timestamptz(6)
+  resolved_by                                  String?   @db.Uuid
+  resolution_notes                             String?
+  created_at                                   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at                                   DateTime  @default(now()) @db.Timestamptz(6)
+  users_complaints_resolved_byTousers          users?    @relation("complaints_resolved_byTousers", fields: [resolved_by], references: [id], onUpdate: NoAction, map: "fk_cpl_resolver")
+  schools                                      schools?  @relation(fields: [related_school_id], references: [id], onUpdate: NoAction, map: "fk_cpl_school")
+  students                                     students? @relation(fields: [related_student_id], references: [id], onUpdate: NoAction, map: "fk_cpl_student")
+  users_complaints_submitted_by_user_idTousers users?    @relation("complaints_submitted_by_user_idTousers", fields: [submitted_by_user_id], references: [id], onUpdate: NoAction, map: "fk_cpl_user")
+
+  @@index([status], map: "idx_cpl_status")
+  @@index([complaint_type], map: "idx_cpl_type")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model confidential_access_logs {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String   @db.Uuid
+  resource_type String   @db.VarChar(50)
+  resource_id   String   @db.Uuid
+  action        String   @default("READ") @db.VarChar(20)
+  accessed_at   DateTime @default(now()) @db.Timestamptz(6)
+  ip_address    String?  @db.VarChar(64)
+  user_agent    String?  @db.VarChar(500)
+  purpose       String?  @db.VarChar(255)
+  users         users    @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_cal_user")
+
+  @@index([resource_type, resource_id], map: "idx_cal_resource")
+  @@index([accessed_at(sort: Desc)], map: "idx_cal_time")
+  @@index([user_id], map: "idx_cal_user")
+}
+
+model consent_records {
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id          String             @db.Uuid
+  consent_type        String             @db.VarChar(50)
+  granted_by          String             @db.VarChar(255)
+  granted_at          DateTime           @default(dbgenerated("CURRENT_DATE")) @db.Date
+  expires_at          DateTime?          @db.Date
+  document_key        String?            @db.VarChar(500)
+  created_at          DateTime           @default(now()) @db.Timestamptz(6)
+  consent_type_id     String?            @db.Uuid
+  is_active           Boolean            @default(true)
+  withdrawn_at        DateTime?          @db.Timestamptz(6)
+  document_version_id String?            @db.Uuid
+  signature_key       String?            @db.VarChar(500)
+  students            students           @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_consent_student")
+  consent_types       consent_types?     @relation(fields: [consent_type_id], references: [id], onUpdate: NoAction, map: "fk_cr_type")
+  document_versions   document_versions? @relation(fields: [document_version_id], references: [id], onUpdate: NoAction, map: "fk_cr_version")
+}
+
+model consent_types {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code            String            @unique(map: "uniq_ct_code") @db.VarChar(50)
+  label_en        String            @db.VarChar(255)
+  label_rw        String?           @db.VarChar(255)
+  label_fr        String?           @db.VarChar(255)
+  description     String?
+  is_required     Boolean           @default(true)
+  is_active       Boolean           @default(true)
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  consent_records consent_records[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model contact_messages {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  full_name  String   @db.VarChar(255)
+  email      String   @db.VarChar(255)
+  subject    String?  @db.VarChar(255)
+  message    String
+  ip_address String?  @db.VarChar(64)
+  status     String   @default("NEW") @db.VarChar(20)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([status], map: "idx_contact_status")
+}
+
+model countries {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  iso_code   String      @unique(map: "uniq_countries_iso") @db.VarChar(3)
+  name       String      @db.VarChar(100)
+  created_at DateTime    @default(now()) @db.Timestamptz(6)
+  provinces  provinces[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model data_export_requests {
+  id                                                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requested_by_user_id                                   String?   @db.Uuid
+  data_subject_type                                      String    @db.VarChar(20)
+  data_subject_id                                        String?   @db.Uuid
+  request_details                                        String
+  status                                                 String    @default("NEW") @db.VarChar(20)
+  requested_at                                           DateTime  @default(now()) @db.Timestamptz(6)
+  completed_at                                           DateTime? @db.Timestamptz(6)
+  handled_by                                             String?   @db.Uuid
+  notes                                                  String?
+  users_data_export_requests_handled_byTousers           users?    @relation("data_export_requests_handled_byTousers", fields: [handled_by], references: [id], onUpdate: NoAction, map: "fk_der_handler")
+  users_data_export_requests_requested_by_user_idTousers users?    @relation("data_export_requests_requested_by_user_idTousers", fields: [requested_by_user_id], references: [id], onUpdate: NoAction, map: "fk_der_requester")
+
+  @@index([status], map: "idx_der_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model data_retention_rules {
+  id                 String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  table_name         String                  @unique(map: "uniq_drr_table") @db.VarChar(100)
+  retention_period   Unsupported("interval")
+  disposition_action String                  @default("ANONYMIZE") @db.VarChar(30)
+  legal_basis        String?
+  notes              String?
+  is_active          Boolean                 @default(true)
+  created_at         DateTime                @default(now()) @db.Timestamptz(6)
+}
+
+model districts {
+  id                        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                      String                      @unique(map: "uniq_districts_name") @db.VarChar(100)
+  code                      String                      @unique(map: "uniq_districts_code") @db.VarChar(20)
+  province                  String?                     @db.VarChar(100)
+  is_active                 Boolean                     @default(true)
+  created_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  province_id               String?                     @db.Uuid
+  provinces                 provinces?                  @relation(fields: [province_id], references: [id], onUpdate: NoAction, map: "fk_districts_province")
+  program_calendar_events   program_calendar_events[]
+  referral_institutions     referral_institutions[]
+  safeguarding_reports      safeguarding_reports[]
+  schools                   schools[]
+  sectors                   sectors[]
+  user_district_assignments user_district_assignments[]
+}
+
+model document_acknowledgements {
+  id                  String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  document_version_id String            @db.Uuid
+  user_id             String            @db.Uuid
+  acknowledged_at     DateTime          @default(now()) @db.Timestamptz(6)
+  ip_address          String?           @db.VarChar(64)
+  user_agent          String?           @db.VarChar(500)
+  users               users             @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_da_user")
+  document_versions   document_versions @relation(fields: [document_version_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_da_version")
+
+  @@unique([document_version_id, user_id], map: "uniq_da_version_user")
+  @@index([user_id], map: "idx_da_user")
+}
+
+model document_renewals {
+  id                   String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  document_id          String          @db.Uuid
+  renewal_due_on       DateTime        @db.Date
+  renewal_completed_on DateTime?       @db.Date
+  notes                String?
+  legal_documents      legal_documents @relation(fields: [document_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_dr_doc")
+}
+
+model document_versions {
+  id                        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  document_id               String                      @db.Uuid
+  version_number            String                      @db.VarChar(20)
+  file_key                  String                      @db.VarChar(500)
+  content_hash              String                      @db.VarChar(128)
+  effective_from            DateTime                    @default(dbgenerated("CURRENT_DATE")) @db.Date
+  effective_to              DateTime?                   @db.Date
+  approved_by               String?                     @db.Uuid
+  approved_at               DateTime?                   @db.Timestamptz(6)
+  created_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  consent_records           consent_records[]
+  document_acknowledgements document_acknowledgements[]
+  users                     users?                      @relation(fields: [approved_by], references: [id], onUpdate: NoAction, map: "fk_dv_approver")
+  legal_documents           legal_documents             @relation(fields: [document_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_dv_doc")
+
+  @@unique([document_id, version_number], map: "uniq_dv_doc_version")
+  @@index([document_id], map: "idx_dv_doc")
+}
+
+model donation_campaigns {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String      @unique(map: "uniq_campaign_slug") @db.VarChar(150)
+  title_en       String      @db.VarChar(255)
+  title_rw       String?     @db.VarChar(255)
+  title_fr       String?     @db.VarChar(255)
+  description_en String?
+  description_rw String?
+  description_fr String?
+  goal_amount    Decimal     @default(0) @db.Decimal(14, 2)
+  currency       String      @default("RWF") @db.VarChar(5)
+  starts_at      DateTime?   @db.Date
+  ends_at        DateTime?   @db.Date
+  is_published   Boolean     @default(true)
+  created_at     DateTime    @default(now()) @db.Timestamptz(6)
+  donations      donations[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model donations {
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaign_id        String?             @db.Uuid
+  donor_name         String?             @db.VarChar(255)
+  donor_email        String?             @db.VarChar(255)
+  amount             Decimal             @db.Decimal(14, 2)
+  currency           String              @default("RWF") @db.VarChar(5)
+  method             String              @default("MANUAL") @db.VarChar(30)
+  reference          String?             @db.VarChar(255)
+  donated_at         DateTime            @default(now()) @db.Timestamptz(6)
+  status             String              @default("PENDING") @db.VarChar(20)
+  notes              String?
+  donation_campaigns donation_campaigns? @relation(fields: [campaign_id], references: [id], onUpdate: NoAction, map: "fk_donation_campaign")
+
+  @@index([campaign_id], map: "idx_donation_campaign")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model duty_schedules {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  duty_date  DateTime  @db.Date
+  starts_at  DateTime? @db.Time(6)
+  ends_at    DateTime? @db.Time(6)
+  duty_type  String    @default("FIELD") @db.VarChar(30)
+  location   String?   @db.VarChar(255)
+  notes      String?
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_ds_user")
+
+  @@index([user_id, duty_date], map: "idx_ds_user_date")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model emergency_responses {
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  safeguarding_report_id String               @db.Uuid
+  response_type          String               @db.VarChar(50)
+  responded_at           DateTime             @default(now()) @db.Timestamptz(6)
+  responded_by           String               @db.Uuid
+  details                String
+  external_reference     String?              @db.VarChar(255)
+  users                  users                @relation(fields: [responded_by], references: [id], onUpdate: NoAction, map: "fk_er_by")
+  safeguarding_reports   safeguarding_reports @relation(fields: [safeguarding_report_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_er_report")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model event_registrations {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id      String   @db.Uuid
+  user_id       String?  @db.Uuid
+  full_name     String?  @db.VarChar(255)
+  email         String?  @db.VarChar(255)
+  phone         String?  @db.VarChar(30)
+  status        String   @default("REGISTERED") @db.VarChar(20)
+  registered_at DateTime @default(now()) @db.Timestamptz(6)
+  events        events   @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_eventreg_event")
+  users         users?   @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_eventreg_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model events {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                String                @unique(map: "uniq_events_slug") @db.VarChar(150)
+  title_en            String                @db.VarChar(255)
+  title_rw            String?               @db.VarChar(255)
+  title_fr            String?               @db.VarChar(255)
+  description_en      String?
+  description_rw      String?
+  description_fr      String?
+  starts_at           DateTime              @db.Timestamptz(6)
+  ends_at             DateTime?             @db.Timestamptz(6)
+  location            String?               @db.VarChar(255)
+  category            String                @default("WORKSHOP") @db.VarChar(50)
+  capacity            Int?
+  cover_image         String?               @db.VarChar(500)
+  is_published        Boolean               @default(false)
+  created_by          String?               @db.Uuid
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
+  event_registrations event_registrations[]
+  users               users?                @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_events_creator")
+}
+
+model field_visits {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  visitor_id         String   @db.Uuid
+  school_id          String   @db.Uuid
+  visit_date         DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  purpose            String   @db.VarChar(255)
+  observations       String?
+  follow_up_required Boolean  @default(false)
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  schools            schools  @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_fv_school")
+  users              users    @relation(fields: [visitor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_fv_visitor")
+
+  @@index([school_id], map: "idx_fv_school")
+  @@index([visitor_id], map: "idx_fv_visitor")
+}
+
+model follow_ups {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  guidance_id       String            @db.Uuid
+  follow_date       DateTime          @default(dbgenerated("CURRENT_DATE")) @db.Date
+  notes             String?
+  completed         Boolean           @default(false)
+  created_by        String?           @db.Uuid
+  created_at        DateTime          @default(now()) @db.Timestamptz(6)
+  users             users?            @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_followup_creator")
+  guidance_sessions guidance_sessions @relation(fields: [guidance_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_followup_guidance")
+}
+
+model graduation_records {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id       String    @db.Uuid
+  program_id       String?   @db.Uuid
+  graduated_on     DateTime  @default(dbgenerated("CURRENT_DATE")) @db.Date
+  certificate_code String?   @db.VarChar(100)
+  notes            String?
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  programs         programs? @relation(fields: [program_id], references: [id], onUpdate: NoAction, map: "fk_gr_program")
+  students         students  @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gr_student")
+
+  @@unique([student_id, program_id], map: "uniq_gr_student_program")
+}
+
+model group_members {
+  group_id       String         @db.Uuid
+  student_id     String         @db.Uuid
+  joined_on      DateTime       @default(dbgenerated("CURRENT_DATE")) @db.Date
+  left_on        DateTime?      @db.Date
+  student_groups student_groups @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gm_group")
+  students       students       @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gm_student")
+
+  @@id([group_id, student_id])
+  @@index([student_id], map: "idx_gm_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model guidance_sessions {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id         String       @db.Uuid
+  mentor_id          String       @db.Uuid
+  session_date       DateTime     @default(now()) @db.Timestamptz(6)
+  mode               String       @default("INDIVIDUAL") @db.VarChar(20)
+  summary            String?
+  notes              String?
+  follow_up_required Boolean      @default(false)
+  created_at         DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime     @default(now()) @db.Timestamptz(6)
+  follow_ups         follow_ups[]
+  users              users        @relation(fields: [mentor_id], references: [id], onUpdate: NoAction, map: "fk_guidance_mentor")
+  students           students     @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_guidance_student")
+
+  @@index([mentor_id], map: "idx_guidance_mentor")
+  @@index([student_id], map: "idx_guidance_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model integration_events {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  integration_id String       @db.Uuid
+  event_type     String       @db.VarChar(100)
+  payload        Json         @default("{}")
+  direction      String       @default("OUTBOUND") @db.VarChar(10)
+  status         String       @default("PENDING") @db.VarChar(20)
+  attempt_count  Int          @default(0)
+  last_error     String?
+  next_retry_at  DateTime?    @db.Timestamptz(6)
+  created_at     DateTime     @default(now()) @db.Timestamptz(6)
+  completed_at   DateTime?    @db.Timestamptz(6)
+  integrations   integrations @relation(fields: [integration_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_ie_integration")
+
+  @@index([integration_id], map: "idx_ie_integration")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model integrations {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code               String               @unique(map: "uniq_integrations_code") @db.VarChar(50)
+  name               String               @db.VarChar(255)
+  integration_type   String               @db.VarChar(30)
+  config             Json                 @default("{}")
+  is_active          Boolean              @default(true)
+  created_at         DateTime             @default(now()) @db.Timestamptz(6)
+  integration_events integration_events[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_resources {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lesson_id            String?                @db.Uuid
+  resource_type        String                 @db.VarChar(20)
+  title                String                 @db.VarChar(255)
+  description          String?
+  file_key             String                 @db.VarChar(500)
+  mime_type            String?                @db.VarChar(100)
+  file_size            BigInt?
+  language             String                 @default("en") @db.VarChar(5)
+  is_public            Boolean                @default(false)
+  uploaded_by          String?                @db.Uuid
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  lessons              lessons?               @relation(fields: [lesson_id], references: [id], onUpdate: NoAction, map: "fk_resource_lesson")
+  users                users?                 @relation(fields: [uploaded_by], references: [id], onUpdate: NoAction, map: "fk_resource_uploader")
+  resource_assignments resource_assignments[]
+
+  @@index([lesson_id], map: "idx_resource_lesson")
+  @@index([resource_type], map: "idx_resource_type")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model legal_documents {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug              String              @unique(map: "uniq_ld_slug") @db.VarChar(100)
+  title             String              @db.VarChar(255)
+  document_type     String              @db.VarChar(50)
+  description       String?
+  owner_user_id     String?             @db.Uuid
+  is_active         Boolean             @default(true)
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime            @default(now()) @db.Timestamptz(6)
+  document_renewals document_renewals[]
+  document_versions document_versions[]
+  users             users?              @relation(fields: [owner_user_id], references: [id], onUpdate: NoAction, map: "fk_ld_owner")
+}
+
+model legal_holds {
+  id                                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                                String    @db.VarChar(255)
+  description                          String
+  scope                                Json
+  imposed_by                           String    @db.Uuid
+  imposed_at                           DateTime  @default(now()) @db.Timestamptz(6)
+  released_at                          DateTime? @db.Timestamptz(6)
+  released_by                          String?   @db.Uuid
+  users_legal_holds_imposed_byTousers  users     @relation("legal_holds_imposed_byTousers", fields: [imposed_by], references: [id], onUpdate: NoAction, map: "fk_lh_by")
+  users_legal_holds_released_byTousers users?    @relation("legal_holds_released_byTousers", fields: [released_by], references: [id], onUpdate: NoAction, map: "fk_lh_by_rel")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model lesson_progress {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id   String    @db.Uuid
+  lesson_id    String    @db.Uuid
+  status       String    @default("NOT_STARTED") @db.VarChar(20)
+  completed_at DateTime? @db.Timestamptz(6)
+  score        Int?
+  notes        String?
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  lessons      lessons   @relation(fields: [lesson_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_progress_lesson")
+  students     students  @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_progress_student")
+
+  @@unique([student_id, lesson_id], map: "uniq_progress_student_lesson")
+  @@index([student_id], map: "idx_progress_student")
+}
+
+model lessons {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  module_id          String               @db.Uuid
+  lesson_number      Int
+  title_en           String               @db.VarChar(255)
+  title_rw           String?              @db.VarChar(255)
+  title_fr           String?              @db.VarChar(255)
+  content_en         String?
+  content_rw         String?
+  content_fr         String?
+  duration_minutes   Int                  @default(90)
+  is_published       Boolean              @default(true)
+  created_at         DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime             @default(now()) @db.Timestamptz(6)
+  learning_resources learning_resources[]
+  lesson_progress    lesson_progress[]
+  program_modules    program_modules      @relation(fields: [module_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_lessons_module")
+  sessions           sessions[]
+
+  @@unique([module_id, lesson_number], map: "uniq_lessons_module_num")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model mentor_group_assignments {
+  id                                                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  group_id                                          String         @db.Uuid
+  mentor_id                                         String         @db.Uuid
+  role_type                                         String         @default("PRIMARY") @db.VarChar(30)
+  starts_on                                         DateTime       @default(dbgenerated("CURRENT_DATE")) @db.Date
+  ends_on                                           DateTime?      @db.Date
+  assigned_by                                       String?        @db.Uuid
+  created_at                                        DateTime       @default(now()) @db.Timestamptz(6)
+  users_mentor_group_assignments_assigned_byTousers users?         @relation("mentor_group_assignments_assigned_byTousers", fields: [assigned_by], references: [id], onUpdate: NoAction, map: "fk_mga_by")
+  student_groups                                    student_groups @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mga_group")
+  users_mentor_group_assignments_mentor_idTousers   users          @relation("mentor_group_assignments_mentor_idTousers", fields: [mentor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mga_mentor")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model mentor_reports {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mentor_id    String    @db.Uuid
+  school_id    String    @db.Uuid
+  report_type  String    @db.VarChar(20)
+  report_date  DateTime  @default(dbgenerated("CURRENT_DATE")) @db.Date
+  period_start DateTime? @db.Date
+  period_end   DateTime? @db.Date
+  content      String?
+  metrics      Json?
+  submitted_at DateTime? @db.Timestamptz(6)
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  users        users     @relation(fields: [mentor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mreport_mentor")
+  schools      schools   @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mreport_school")
+}
+
+model notifications {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  title      String    @db.VarChar(255)
+  body       String?
+  link_url   String?   @db.VarChar(500)
+  read_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_notif_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model organizational_risks {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference       String    @unique(map: "uniq_or_reference") @db.VarChar(50)
+  risk_type       String    @db.VarChar(20)
+  title           String    @db.VarChar(255)
+  description     String
+  likelihood      String    @default("MEDIUM") @db.VarChar(20)
+  impact          String    @default("MEDIUM") @db.VarChar(20)
+  mitigation_plan String?
+  owner_user_id   String?   @db.Uuid
+  status          String    @default("OPEN") @db.VarChar(20)
+  opened_at       DateTime  @default(now()) @db.Timestamptz(6)
+  closed_at       DateTime? @db.Timestamptz(6)
+  users           users?    @relation(fields: [owner_user_id], references: [id], onUpdate: NoAction, map: "fk_or_owner")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model parent_guardian_relationships {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parent_user_id String    @db.Uuid
+  student_id     String    @db.Uuid
+  relationship   String    @default("GUARDIAN") @db.VarChar(30)
+  is_primary     Boolean   @default(false)
+  consent_given  Boolean   @default(false)
+  consent_date   DateTime? @db.Date
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  users          users     @relation(fields: [parent_user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_pgr_parent")
+  students       students  @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_pgr_student")
+
+  @@unique([parent_user_id, student_id], map: "uniq_pgr_parent_student")
+  @@index([parent_user_id], map: "idx_pgr_parent")
+  @@index([student_id], map: "idx_pgr_student")
+}
+
+model partners {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String   @db.VarChar(255)
+  description_en String?
+  description_rw String?
+  description_fr String?
+  website_url    String?  @db.VarChar(500)
+  logo_key       String?  @db.VarChar(500)
+  is_published   Boolean  @default(true)
+  display_order  Int      @default(0)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model password_reset_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  token_hash String    @unique(map: "uniq_pwreset_hash") @db.VarChar(255)
+  expires_at DateTime  @db.Timestamptz(6)
+  used_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_pwreset_user")
+
+  @@index([user_id], map: "idx_pwreset_user")
+}
+
+model permissions {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key              String             @unique(map: "uniq_permissions_key") @db.VarChar(100)
+  module           String             @db.VarChar(50)
+  action           String             @db.VarChar(50)
+  description      String?
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  role_permissions role_permissions[]
+  user_permissions user_permissions[]
+
+  @@index([module], map: "idx_permissions_module")
+}
+
+model personal_reflections {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id String   @db.Uuid
+  content    String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  students   students @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_reflections_student")
+
+  @@index([student_id], map: "idx_reflections_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model privacy_incidents {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference                String    @unique(map: "uniq_pi_reference") @db.VarChar(50)
+  title                    String    @db.VarChar(255)
+  description              String
+  severity                 String    @db.VarChar(20)
+  detected_at              DateTime  @default(now()) @db.Timestamptz(6)
+  contained_at             DateTime? @db.Timestamptz(6)
+  resolved_at              DateTime? @db.Timestamptz(6)
+  affected_records         Int?
+  reported_to_authority_at DateTime? @db.Timestamptz(6)
+  authority_reference      String?   @db.VarChar(100)
+  handled_by               String?   @db.Uuid
+  created_at               DateTime  @default(now()) @db.Timestamptz(6)
+  users                    users?    @relation(fields: [handled_by], references: [id], onUpdate: NoAction, map: "fk_pi_handler")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model program_calendar_events {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title          String          @db.VarChar(255)
+  description    String?
+  event_type     String          @db.VarChar(30)
+  starts_at      DateTime        @db.Timestamptz(6)
+  ends_at        DateTime?       @db.Timestamptz(6)
+  all_day        Boolean         @default(false)
+  district_id    String?         @db.Uuid
+  school_id      String?         @db.Uuid
+  group_id       String?         @db.Uuid
+  created_by     String?         @db.Uuid
+  created_at     DateTime        @default(now()) @db.Timestamptz(6)
+  users          users?          @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_pce_creator")
+  districts      districts?      @relation(fields: [district_id], references: [id], onUpdate: NoAction, map: "fk_pce_district")
+  student_groups student_groups? @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_pce_group")
+  schools        schools?        @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_pce_school")
+
+  @@index([starts_at], map: "idx_pce_starts")
+}
+
+model program_modules {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  program_id     String    @db.Uuid
+  module_number  Int
+  title_en       String    @db.VarChar(255)
+  title_rw       String?   @db.VarChar(255)
+  title_fr       String?   @db.VarChar(255)
+  description_en String?
+  description_rw String?
+  description_fr String?
+  is_published   Boolean   @default(true)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime  @default(now()) @db.Timestamptz(6)
+  lessons        lessons[]
+  programs       programs  @relation(fields: [program_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_modules_program")
+
+  @@unique([program_id, module_number], map: "uniq_modules_program_num")
+}
+
+model programs {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug               String               @unique(map: "uniq_programs_slug") @db.VarChar(100)
+  title_en           String               @db.VarChar(255)
+  title_rw           String?              @db.VarChar(255)
+  title_fr           String?              @db.VarChar(255)
+  summary_en         String?
+  summary_rw         String?
+  summary_fr         String?
+  is_published       Boolean              @default(false)
+  created_by         String?              @db.Uuid
+  created_at         DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime             @default(now()) @db.Timestamptz(6)
+  graduation_records graduation_records[]
+  program_modules    program_modules[]
+  users              users?               @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_programs_creator")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model progress_reviews {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plan_id       String        @db.Uuid
+  reviewer_id   String        @db.Uuid
+  review_date   DateTime      @default(dbgenerated("CURRENT_DATE")) @db.Date
+  summary       String?
+  rating        Int?
+  created_at    DateTime      @default(now()) @db.Timestamptz(6)
+  student_plans student_plans @relation(fields: [plan_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_reviews_plan")
+  users         users         @relation(fields: [reviewer_id], references: [id], onUpdate: NoAction, map: "fk_reviews_reviewer")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model projects {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug          String    @unique(map: "uniq_projects_slug") @db.VarChar(100)
+  title_en      String    @db.VarChar(255)
+  title_rw      String?   @db.VarChar(255)
+  title_fr      String?   @db.VarChar(255)
+  summary_en    String?
+  summary_rw    String?
+  summary_fr    String?
+  objectives    String?
+  activities    String?
+  beneficiaries String?
+  location      String?   @db.VarChar(255)
+  starts_on     DateTime? @db.Date
+  ends_on       DateTime? @db.Date
+  status        String    @default("PLANNED") @db.VarChar(20)
+  cover_image   String?   @db.VarChar(500)
+  is_published  Boolean   @default(false)
+  created_by    String?   @db.Uuid
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @default(now()) @db.Timestamptz(6)
+  users         users?    @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_projects_creator")
+}
+
+model provinces {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  country_id String      @db.Uuid
+  name       String      @db.VarChar(100)
+  code       String      @db.VarChar(20)
+  created_at DateTime    @default(now()) @db.Timestamptz(6)
+  districts  districts[]
+  countries  countries   @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_provinces_country")
+
+  @@unique([country_id, code], map: "uniq_provinces_code")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model referral_institutions {
+  id               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String     @db.VarChar(255)
+  institution_type String     @db.VarChar(50)
+  district_id      String?    @db.Uuid
+  address          String?
+  contact_person   String?    @db.VarChar(255)
+  phone            String?    @db.VarChar(30)
+  email            String?    @db.VarChar(255)
+  services_offered String?
+  is_active        Boolean    @default(true)
+  created_at       DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime   @default(now()) @db.Timestamptz(6)
+  districts        districts? @relation(fields: [district_id], references: [id], onUpdate: NoAction, map: "fk_ri_district")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model referrals {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id  String    @db.Uuid
+  referred_by String    @db.Uuid
+  reason      String
+  referred_to String?   @db.VarChar(255)
+  status      String    @default("OPEN") @db.VarChar(20)
+  closed_at   DateTime? @db.Timestamptz(6)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime  @default(now()) @db.Timestamptz(6)
+  users       users     @relation(fields: [referred_by], references: [id], onUpdate: NoAction, map: "fk_referral_by")
+  students    students  @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_referral_student")
+
+  @@index([student_id], map: "idx_referral_student")
+}
+
+model refresh_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  token_hash String    @unique(map: "uniq_refresh_token_hash") @db.VarChar(255)
+  expires_at DateTime  @db.Timestamptz(6)
+  revoked_at DateTime? @db.Timestamptz(6)
+  user_agent String?   @db.VarChar(500)
+  ip_address String?   @db.VarChar(64)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_refresh_user")
+
+  @@index([expires_at], map: "idx_refresh_expires")
+}
+
+model resource_assignments {
+  resource_id        String             @db.Uuid
+  group_id           String             @db.Uuid
+  assigned_at        DateTime           @default(now()) @db.Timestamptz(6)
+  assigned_by        String?            @db.Uuid
+  users              users?             @relation(fields: [assigned_by], references: [id], onUpdate: NoAction, map: "fk_ra_assigner")
+  student_groups     student_groups     @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_ra_group")
+  learning_resources learning_resources @relation(fields: [resource_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_ra_resource")
+
+  @@id([resource_id, group_id])
+}
+
+model restore_tests {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  backup_id      String         @db.Uuid
+  started_at     DateTime       @db.Timestamptz(6)
+  finished_at    DateTime?      @db.Timestamptz(6)
+  success        Boolean?
+  notes          String?
+  backup_records backup_records @relation(fields: [backup_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_rt_backup")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model risk_assessments {
+  id                                        String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id                                String?               @db.Uuid
+  safeguarding_report_id                    String?               @db.Uuid
+  assessed_by                               String                @db.Uuid
+  assessed_at                               DateTime              @default(now()) @db.Timestamptz(6)
+  risk_level                                String                @db.VarChar(20)
+  rationale                                 String
+  factors                                   Json?
+  reviewed_at                               DateTime?             @db.Timestamptz(6)
+  reviewed_by                               String?               @db.Uuid
+  users_risk_assessments_assessed_byTousers users                 @relation("risk_assessments_assessed_byTousers", fields: [assessed_by], references: [id], onUpdate: NoAction, map: "fk_ra_assessor")
+  safeguarding_reports                      safeguarding_reports? @relation(fields: [safeguarding_report_id], references: [id], onUpdate: NoAction, map: "fk_ra_report")
+  users_risk_assessments_reviewed_byTousers users?                @relation("risk_assessments_reviewed_byTousers", fields: [reviewed_by], references: [id], onUpdate: NoAction, map: "fk_ra_reviewer")
+  students                                  students?             @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_ra_student")
+}
+
+model role_permissions {
+  role_id       String      @db.Uuid
+  permission_id String      @db.Uuid
+  granted_at    DateTime    @default(now()) @db.Timestamptz(6)
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_role_perms_perm")
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_role_perms_role")
+
+  @@id([role_id, permission_id])
+}
+
+model roles {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String             @unique(map: "uniq_roles_name") @db.VarChar(50)
+  description      String?
+  is_system        Boolean            @default(false)
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime           @default(now()) @db.Timestamptz(6)
+  role_permissions role_permissions[]
+  user_roles       user_roles[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model safeguarding_incidents {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id    String?   @db.Uuid
+  reported_by   String    @db.Uuid
+  incident_date DateTime  @db.Date
+  severity      String    @default("MEDIUM") @db.VarChar(20)
+  description   String
+  action_taken  String?
+  status        String    @default("OPEN") @db.VarChar(20)
+  closed_at     DateTime? @db.Timestamptz(6)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  users         users     @relation(fields: [reported_by], references: [id], onUpdate: NoAction, map: "fk_safeguard_reporter")
+  students      students? @relation(fields: [student_id], references: [id], onUpdate: NoAction, map: "fk_safeguard_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model safeguarding_reports {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  report_code         String                @unique(map: "uniq_sr_code") @db.VarChar(50)
+  student_id          String?               @db.Uuid
+  school_id           String?               @db.Uuid
+  district_id         String?               @db.Uuid
+  reported_by         String                @db.Uuid
+  reported_at         DateTime              @default(now()) @db.Timestamptz(6)
+  incident_date       DateTime              @db.Date
+  category            String                @db.VarChar(50)
+  severity            String                @default("MEDIUM") @db.VarChar(20)
+  description         String
+  immediate_actions   String?
+  status              String                @default("OPEN") @db.VarChar(30)
+  closed_at           DateTime?             @db.Timestamptz(6)
+  case_assignments    case_assignments[]
+  case_closures       case_closures?
+  case_disclosures    case_disclosures[]
+  case_follow_ups     case_follow_ups[]
+  emergency_responses emergency_responses[]
+  risk_assessments    risk_assessments[]
+  districts           districts?            @relation(fields: [district_id], references: [id], onUpdate: NoAction, map: "fk_sr_district")
+  users               users                 @relation(fields: [reported_by], references: [id], onUpdate: NoAction, map: "fk_sr_reporter")
+  schools             schools?              @relation(fields: [school_id], references: [id], onUpdate: NoAction, map: "fk_sr_school")
+  students            students?             @relation(fields: [student_id], references: [id], onUpdate: NoAction, map: "fk_sr_student")
+
+  @@index([status], map: "idx_sr_status")
+  @@index([student_id], map: "idx_sr_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model school_assignments {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  school_id  String    @db.Uuid
+  user_id    String    @db.Uuid
+  role_type  String    @db.VarChar(30)
+  starts_on  DateTime  @default(dbgenerated("CURRENT_DATE")) @db.Date
+  ends_on    DateTime? @db.Date
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  schools    schools   @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_schoolassign_school")
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_schoolassign_user")
+
+  @@index([user_id], map: "idx_schoolassign_user")
+}
+
+model school_reports {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  school_id    String   @db.Uuid
+  report_month DateTime @db.Date
+  metrics      Json?
+  summary      String?
+  created_by   String?  @db.Uuid
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  users        users?   @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_sreport_creator")
+  schools      schools  @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sreport_school")
+}
+
+model schools {
+  id                                                          String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                                                        String                    @db.VarChar(255)
+  code                                                        String                    @unique(map: "uniq_schools_code") @db.VarChar(50)
+  district                                                    String                    @db.VarChar(100)
+  sector                                                      String?                   @db.VarChar(100)
+  address                                                     String?
+  phone                                                       String?                   @db.VarChar(30)
+  email                                                       String?                   @db.VarChar(255)
+  is_active                                                   Boolean                   @default(true)
+  created_at                                                  DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at                                                  DateTime                  @default(now()) @db.Timestamptz(6)
+  district_id                                                 String?                   @db.Uuid
+  announcements                                               announcements[]
+  complaints                                                  complaints[]
+  field_visits                                                field_visits[]
+  mentor_reports                                              mentor_reports[]
+  program_calendar_events                                     program_calendar_events[]
+  safeguarding_reports                                        safeguarding_reports[]
+  school_assignments                                          school_assignments[]
+  school_reports                                              school_reports[]
+  districts                                                   districts?                @relation(fields: [district_id], references: [id], onUpdate: NoAction, map: "fk_schools_district")
+  student_groups                                              student_groups[]
+  student_transfers_student_transfers_from_school_idToschools student_transfers[]       @relation("student_transfers_from_school_idToschools")
+  student_transfers_student_transfers_to_school_idToschools   student_transfers[]       @relation("student_transfers_to_school_idToschools")
+  students                                                    students[]
+
+  @@index([district], map: "idx_schools_district")
+  @@index([district_id], map: "idx_schools_district_id")
+}
+
+model sectors {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  district_id String    @db.Uuid
+  name        String    @db.VarChar(100)
+  code        String?   @db.VarChar(30)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  cells       cells[]
+  districts   districts @relation(fields: [district_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sectors_district")
+
+  @@index([district_id], map: "idx_sectors_district")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sessions {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  group_id         String         @db.Uuid
+  lesson_id        String?        @db.Uuid
+  title            String?        @db.VarChar(255)
+  session_date     DateTime       @db.Date
+  starts_at        DateTime?      @db.Timestamptz(6)
+  duration_minutes Int            @default(90)
+  location         String?        @db.VarChar(255)
+  status           String         @default("SCHEDULED") @db.VarChar(20)
+  mentor_id        String?        @db.Uuid
+  created_at       DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime       @default(now()) @db.Timestamptz(6)
+  attendance       attendance[]
+  student_groups   student_groups @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sessions_group")
+  lessons          lessons?       @relation(fields: [lesson_id], references: [id], onUpdate: NoAction, map: "fk_sessions_lesson")
+  users            users?         @relation(fields: [mentor_id], references: [id], onUpdate: NoAction, map: "fk_sessions_mentor")
+
+  @@index([group_id, session_date], map: "idx_sessions_group_date")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model social_media_links {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  platform_name String   @unique(map: "uniq_social_platform") @db.VarChar(50)
+  profile_url   String   @db.VarChar(2048)
+  icon_name     String   @db.VarChar(50)
+  display_order Int      @default(0)
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+  created_by    String?  @db.Uuid
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model student_goals {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plan_id       String        @db.Uuid
+  goal_type     String        @db.VarChar(20)
+  title         String        @db.VarChar(255)
+  description   String?
+  due_date      DateTime?     @db.Date
+  status        String        @default("ACTIVE") @db.VarChar(20)
+  completed_at  DateTime?     @db.Timestamptz(6)
+  created_at    DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime      @default(now()) @db.Timestamptz(6)
+  student_plans student_plans @relation(fields: [plan_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_goals_plan")
+
+  @@index([plan_id], map: "idx_goals_plan")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model student_groups {
+  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  school_id                String                     @db.Uuid
+  name                     String                     @db.VarChar(50)
+  mentor_id                String?                    @db.Uuid
+  capacity                 Int                        @default(25)
+  created_at               DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime                   @default(now()) @db.Timestamptz(6)
+  group_members            group_members[]
+  mentor_group_assignments mentor_group_assignments[]
+  program_calendar_events  program_calendar_events[]
+  resource_assignments     resource_assignments[]
+  sessions                 sessions[]
+  users                    users?                     @relation(fields: [mentor_id], references: [id], onUpdate: NoAction, map: "fk_groups_mentor")
+  schools                  schools                    @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_groups_school")
+
+  @@unique([school_id, name], map: "uniq_groups_school_name")
+}
+
+model student_plans {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id       String             @db.Uuid
+  version          Int                @default(1)
+  vision           String?
+  strengths        String?
+  talents          String?
+  values_text      String?
+  challenges       String?
+  support_needed   String?
+  created_by       String?            @db.Uuid
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime           @default(now()) @db.Timestamptz(6)
+  progress_reviews progress_reviews[]
+  student_goals    student_goals[]
+  users            users?             @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_plans_creator")
+  students         students           @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_plans_student")
+
+  @@unique([student_id, version], map: "uniq_plans_student_version")
+  @@index([student_id], map: "idx_plans_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model student_transfers {
+  id                                                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id                                        String   @db.Uuid
+  from_school_id                                    String?  @db.Uuid
+  to_school_id                                      String   @db.Uuid
+  transfer_date                                     DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  reason                                            String?
+  approved_by                                       String?  @db.Uuid
+  created_at                                        DateTime @default(now()) @db.Timestamptz(6)
+  users                                             users?   @relation(fields: [approved_by], references: [id], onUpdate: NoAction, map: "fk_st_approver")
+  schools_student_transfers_from_school_idToschools schools? @relation("student_transfers_from_school_idToschools", fields: [from_school_id], references: [id], onUpdate: NoAction, map: "fk_st_from")
+  students                                          students @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_st_student")
+  schools_student_transfers_to_school_idToschools   schools  @relation("student_transfers_to_school_idToschools", fields: [to_school_id], references: [id], onUpdate: NoAction, map: "fk_st_to")
+
+  @@index([student_id], map: "idx_st_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model students {
+  id                            String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_code                  String                          @unique(map: "uniq_students_code") @db.VarChar(50)
+  first_name                    String                          @db.VarChar(100)
+  last_name                     String                          @db.VarChar(100)
+  date_of_birth                 DateTime?                       @db.Date
+  gender                        String?                         @db.VarChar(10)
+  class_level                   String?                         @db.VarChar(20)
+  school_id                     String                          @db.Uuid
+  guardian_name                 String?                         @db.VarChar(255)
+  guardian_phone                String?                         @db.VarChar(30)
+  is_active                     Boolean                         @default(true)
+  enrolled_on                   DateTime                        @default(dbgenerated("CURRENT_DATE")) @db.Date
+  created_at                    DateTime                        @default(now()) @db.Timestamptz(6)
+  updated_at                    DateTime                        @default(now()) @db.Timestamptz(6)
+  attendance                    attendance[]
+  complaints                    complaints[]
+  consent_records               consent_records[]
+  graduation_records            graduation_records[]
+  group_members                 group_members[]
+  guidance_sessions             guidance_sessions[]
+  lesson_progress               lesson_progress[]
+  parent_guardian_relationships parent_guardian_relationships[]
+  personal_reflections          personal_reflections[]
+  referrals                     referrals[]
+  risk_assessments              risk_assessments[]
+  safeguarding_incidents        safeguarding_incidents[]
+  safeguarding_reports          safeguarding_reports[]
+  student_plans                 student_plans[]
+  student_transfers             student_transfers[]
+  schools                       schools                         @relation(fields: [school_id], references: [id], onUpdate: NoAction, map: "fk_students_school")
+
+  @@index([school_id], map: "idx_students_school")
+}
+
+model survey_answers {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  response_id      String           @db.Uuid
+  question_id      String           @db.Uuid
+  answer_text      String?
+  answer_value     Json?
+  survey_questions survey_questions @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sa_question")
+  survey_responses survey_responses @relation(fields: [response_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sa_response")
+
+  @@unique([response_id, question_id], map: "uniq_sa_response_question")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model survey_questions {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  survey_id      String           @db.Uuid
+  question_order Int
+  question_text  String
+  question_type  String           @db.VarChar(30)
+  options        Json?
+  is_required    Boolean          @default(true)
+  survey_answers survey_answers[]
+  surveys        surveys          @relation(fields: [survey_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sq_survey")
+
+  @@unique([survey_id, question_order], map: "uniq_sq_order")
+}
+
+model survey_responses {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  survey_id          String           @db.Uuid
+  respondent_user_id String?          @db.Uuid
+  submitted_at       DateTime         @default(now()) @db.Timestamptz(6)
+  survey_answers     survey_answers[]
+  surveys            surveys          @relation(fields: [survey_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sr_survey")
+  users              users?           @relation(fields: [respondent_user_id], references: [id], onUpdate: NoAction, map: "fk_sr_user")
+
+  @@index([survey_id], map: "idx_sr_survey")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model surveys {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String             @unique(map: "uniq_survey_code") @db.VarChar(50)
+  title            String             @db.VarChar(255)
+  description      String?
+  survey_type      String             @db.VarChar(30)
+  is_anonymous     Boolean            @default(false)
+  opens_at         DateTime?          @db.Timestamptz(6)
+  closes_at        DateTime?          @db.Timestamptz(6)
+  is_active        Boolean            @default(true)
+  created_by       String?            @db.Uuid
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  survey_questions survey_questions[]
+  survey_responses survey_responses[]
+  users            users?             @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_survey_creator")
+}
+
+model system_settings {
+  key         String   @id @db.VarChar(100)
+  value       Json
+  description String?
+  updated_by  String?  @db.Uuid
+  updated_at  DateTime @default(now()) @db.Timestamptz(6)
+  users       users?   @relation(fields: [updated_by], references: [id], onUpdate: NoAction, map: "fk_settings_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model translations {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  namespace  String   @db.VarChar(50)
+  key        String   @db.VarChar(150)
+  language   String   @db.VarChar(5)
+  value      String
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([namespace, key, language], map: "uniq_translations_nk_l")
+  @@index([namespace, language], map: "idx_translations_lookup")
+}
+
+model user_district_assignments {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String    @db.Uuid
+  district_id String    @db.Uuid
+  role_type   String    @db.VarChar(50)
+  starts_on   DateTime  @default(dbgenerated("CURRENT_DATE")) @db.Date
+  ends_on     DateTime? @db.Date
+  is_primary  Boolean   @default(false)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  districts   districts @relation(fields: [district_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uda_district")
+  users       users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uda_user")
+}
+
+model user_permissions {
+  user_id                                  String      @db.Uuid
+  permission_id                            String      @db.Uuid
+  granted                                  Boolean     @default(true)
+  granted_by                               String?     @db.Uuid
+  granted_at                               DateTime    @default(now()) @db.Timestamptz(6)
+  reason                                   String?
+  users_user_permissions_granted_byTousers users?      @relation("user_permissions_granted_byTousers", fields: [granted_by], references: [id], onUpdate: NoAction, map: "fk_userperm_granter")
+  permissions                              permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_userperm_perm")
+  users_user_permissions_user_idTousers    users       @relation("user_permissions_user_idTousers", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_userperm_user")
+
+  @@id([user_id, permission_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_preferences {
+  user_id                  String   @id @db.Uuid
+  preferred_language       String   @default("en") @db.VarChar(5)
+  theme_mode               String   @default("system") @db.VarChar(10)
+  notification_preferences Json     @default("{}")
+  created_at               DateTime @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime @default(now()) @db.Timestamptz(6)
+  users                    users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_userpref_user")
+}
+
+model user_roles {
+  user_id     String   @db.Uuid
+  role_id     String   @db.Uuid
+  assigned_at DateTime @default(now()) @db.Timestamptz(6)
+  assigned_by String?  @db.Uuid
+  roles       roles    @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_user_roles_role")
+  users       users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_user_roles_user")
+
+  @@id([user_id, role_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                                                                    String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                                                                 String                          @unique(map: "uniq_users_email") @db.VarChar(255)
+  password_hash                                                         String                          @db.VarChar(255)
+  full_name                                                             String                          @db.VarChar(255)
+  phone                                                                 String?                         @db.VarChar(30)
+  is_active                                                             Boolean                         @default(true)
+  email_verified_at                                                     DateTime?                       @db.Timestamptz(6)
+  last_login_at                                                         DateTime?                       @db.Timestamptz(6)
+  preferred_language                                                    String                          @default("en") @db.VarChar(5)
+  theme_mode                                                            String                          @default("system") @db.VarChar(10)
+  created_at                                                            DateTime                        @default(now()) @db.Timestamptz(6)
+  updated_at                                                            DateTime                        @default(now()) @db.Timestamptz(6)
+  employee_code                                                         String?                         @db.VarChar(50)
+  reports_to_id                                                         String?                         @db.Uuid
+  must_change_password                                                  Boolean                         @default(false)
+  locked_until                                                          DateTime?                       @db.Timestamptz(6)
+  failed_login_attempts                                                 Int                             @default(0)
+  announcements                                                         announcements[]
+  approval_actions                                                      approval_actions[]
+  approval_requests                                                     approval_requests[]
+  articles                                                              articles[]
+  attendance                                                            attendance[]
+  audit_logs                                                            audit_logs[]
+  case_assignments_case_assignments_assigned_byTousers                  case_assignments[]              @relation("case_assignments_assigned_byTousers")
+  case_assignments_case_assignments_assigned_toTousers                  case_assignments[]              @relation("case_assignments_assigned_toTousers")
+  case_closures                                                         case_closures[]
+  case_disclosures                                                      case_disclosures[]
+  case_follow_ups                                                       case_follow_ups[]
+  committee_memberships                                                 committee_memberships[]
+  community_comments                                                    community_comments[]
+  community_posts                                                       community_posts[]
+  complaints_complaints_resolved_byTousers                              complaints[]                    @relation("complaints_resolved_byTousers")
+  complaints_complaints_submitted_by_user_idTousers                     complaints[]                    @relation("complaints_submitted_by_user_idTousers")
+  confidential_access_logs                                              confidential_access_logs[]
+  data_export_requests_data_export_requests_handled_byTousers           data_export_requests[]          @relation("data_export_requests_handled_byTousers")
+  data_export_requests_data_export_requests_requested_by_user_idTousers data_export_requests[]          @relation("data_export_requests_requested_by_user_idTousers")
+  document_acknowledgements                                             document_acknowledgements[]
+  document_versions                                                     document_versions[]
+  duty_schedules                                                        duty_schedules[]
+  emergency_responses                                                   emergency_responses[]
+  event_registrations                                                   event_registrations[]
+  events                                                                events[]
+  field_visits                                                          field_visits[]
+  follow_ups                                                            follow_ups[]
+  guidance_sessions                                                     guidance_sessions[]
+  learning_resources                                                    learning_resources[]
+  legal_documents                                                       legal_documents[]
+  legal_holds_legal_holds_imposed_byTousers                             legal_holds[]                   @relation("legal_holds_imposed_byTousers")
+  legal_holds_legal_holds_released_byTousers                            legal_holds[]                   @relation("legal_holds_released_byTousers")
+  mentor_group_assignments_mentor_group_assignments_assigned_byTousers  mentor_group_assignments[]      @relation("mentor_group_assignments_assigned_byTousers")
+  mentor_group_assignments_mentor_group_assignments_mentor_idTousers    mentor_group_assignments[]      @relation("mentor_group_assignments_mentor_idTousers")
+  mentor_reports                                                        mentor_reports[]
+  notifications                                                         notifications[]
+  organizational_risks                                                  organizational_risks[]
+  parent_guardian_relationships                                         parent_guardian_relationships[]
+  password_reset_tokens                                                 password_reset_tokens[]
+  privacy_incidents                                                     privacy_incidents[]
+  program_calendar_events                                               program_calendar_events[]
+  programs                                                              programs[]
+  progress_reviews                                                      progress_reviews[]
+  projects                                                              projects[]
+  referrals                                                             referrals[]
+  refresh_tokens                                                        refresh_tokens[]
+  resource_assignments                                                  resource_assignments[]
+  risk_assessments_risk_assessments_assessed_byTousers                  risk_assessments[]              @relation("risk_assessments_assessed_byTousers")
+  risk_assessments_risk_assessments_reviewed_byTousers                  risk_assessments[]              @relation("risk_assessments_reviewed_byTousers")
+  safeguarding_incidents                                                safeguarding_incidents[]
+  safeguarding_reports                                                  safeguarding_reports[]
+  school_assignments                                                    school_assignments[]
+  school_reports                                                        school_reports[]
+  sessions                                                              sessions[]
+  student_groups                                                        student_groups[]
+  student_plans                                                         student_plans[]
+  student_transfers                                                     student_transfers[]
+  survey_responses                                                      survey_responses[]
+  surveys                                                               surveys[]
+  system_settings                                                       system_settings[]
+  user_district_assignments                                             user_district_assignments[]
+  user_permissions_user_permissions_granted_byTousers                   user_permissions[]              @relation("user_permissions_granted_byTousers")
+  user_permissions_user_permissions_user_idTousers                      user_permissions[]              @relation("user_permissions_user_idTousers")
+  user_preferences                                                      user_preferences?
+  user_roles                                                            user_roles[]
+  users                                                                 users?                          @relation("usersTousers", fields: [reports_to_id], references: [id], onUpdate: NoAction, map: "fk_users_reports_to")
+  other_users                                                           users[]                         @relation("usersTousers")
+  volunteer_hours                                                       volunteer_hours[]
+  volunteers                                                            volunteers[]
+
+  @@index([email], map: "idx_users_email")
+}
+
+model villages {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cell_id    String   @db.Uuid
+  name       String   @db.VarChar(150)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  cells      cells    @relation(fields: [cell_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_villages_cell")
+
+  @@index([cell_id], map: "idx_villages_cell")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model volunteer_hours {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  volunteer_id String     @db.Uuid
+  activity     String     @db.VarChar(255)
+  hours        Decimal    @db.Decimal(5, 2)
+  logged_on    DateTime   @default(dbgenerated("CURRENT_DATE")) @db.Date
+  verified_by  String?    @db.Uuid
+  notes        String?
+  created_at   DateTime   @default(now()) @db.Timestamptz(6)
+  users        users?     @relation(fields: [verified_by], references: [id], onUpdate: NoAction, map: "fk_vh_verifier")
+  volunteers   volunteers @relation(fields: [volunteer_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_vh_volunteer")
+
+  @@index([volunteer_id], map: "idx_vh_volunteer")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model volunteers {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String?           @db.Uuid
+  full_name       String            @db.VarChar(255)
+  email           String            @db.VarChar(255)
+  phone           String?           @db.VarChar(30)
+  skills          String?
+  availability    String?
+  status          String            @default("APPLICANT") @db.VarChar(20)
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  volunteer_hours volunteer_hours[]
+  users           users?            @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_volunteer_user")
+}
