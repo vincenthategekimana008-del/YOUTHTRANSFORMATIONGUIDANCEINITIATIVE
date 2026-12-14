@@ -5,8 +5,11 @@ const router = Router();
 const prisma = new PrismaClient();
 
 // GET /api/v1/news — list published articles
-router.get('/news', async (_req, res) => {
+router.get('/news', async (req, res) => {
   try {
+    const lang = ['en', 'rw', 'fr'].includes(String(req.query.lang))
+      ? String(req.query.lang)
+      : 'en';
     const articles = await prisma.articles.findMany({
       where: { is_published: true },
       orderBy: [{ published_at: 'desc' }, { created_at: 'desc' }],
@@ -27,18 +30,21 @@ router.get('/news', async (_req, res) => {
     });
 
     // Return only the summary for the list — full body comes from the detail endpoint
-    const summaries = articles.map((a) => ({
-      id: a.id,
-      slug: a.slug,
-      title_en: a.title_en,
-      title_rw: a.title_rw,
-      title_fr: a.title_fr,
-      excerpt: (a.body_en || '').slice(0, 180) + ((a.body_en || '').length > 180 ? '...' : ''),
-      category: a.category,
-      cover_image: a.cover_image,
-      is_featured: a.is_featured,
-      published_at: a.published_at,
-    }));
+    const summaries = articles.map((a) => {
+      const body = a[`body_${lang}`] || a.body_en || '';
+      return {
+        id: a.id,
+        slug: a.slug,
+        title_en: a.title_en,
+        title_rw: a.title_rw,
+        title_fr: a.title_fr,
+        excerpt: body.slice(0, 180) + (body.length > 180 ? '...' : ''),
+        category: a.category,
+        cover_image: a.cover_image,
+        is_featured: a.is_featured,
+        published_at: a.published_at,
+      };
+    });
 
     res.json(summaries);
   } catch (err) {

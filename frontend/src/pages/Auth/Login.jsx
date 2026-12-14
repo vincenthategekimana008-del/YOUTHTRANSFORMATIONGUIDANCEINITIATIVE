@@ -29,12 +29,23 @@ export default function Login() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
+
+      // A non-JSON body (proxy error page, gateway timeout, etc.) must not be
+      // reported as a "network error" — read the text and surface it.
+      const raw = await res.text();
+      let data = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        data = { error: raw.slice(0, 300) || `Login failed (HTTP ${res.status})` };
+      }
+
       if (!res.ok) {
-        setError(data.error || 'Login failed');
+        setError(data.error || data.message || `Login failed (HTTP ${res.status})`);
         setLoading(false);
         return;
       }
+
       localStorage.setItem('ytgp_access_token', data.accessToken);
       localStorage.setItem('ytgp_user', JSON.stringify(data.user));
 
@@ -48,8 +59,13 @@ export default function Login() {
       } else {
         navigate('/');
       }
-    } catch {
-      setError('Network error. Please try again.');
+    } catch (err) {
+      // Only genuine connection failures land here.
+      setError(
+        err?.message
+          ? `Cannot reach the server. ${err.message}`
+          : 'Network error. Please check the backend is running and try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -218,11 +234,6 @@ export default function Login() {
               Create an Account
             </Link>
           </div>
-        </div>
-
-        {/* Test account */}
-        <div className="mt-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-800 dark:text-amber-200">
-          <strong>Test account:</strong> superadmin@ytgp.test / ytgi@12345
         </div>
       </div>
     </div>

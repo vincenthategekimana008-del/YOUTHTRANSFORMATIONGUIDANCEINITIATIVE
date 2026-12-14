@@ -2,10 +2,13 @@
   "nav": {
     "home": "Home",
     "about": "About",
+    "coFounders": "Co-Founders",
     "journey": "Transformation Journey",
     "programs": "Programs",
     "projects": "Projects",
+    "resources": "Resources",
     "news": "News",
+    "events": "Events",
     "partners": "Partners",
     "contact": "Contact",
     "login": "Login",
@@ -52,6 +55,116 @@
     "stage5Desc": "Positive contribution: How do I give back?",
     "cta": "Learn More About the Journey"
   },
+  "journeyPage": {
+    "hero": {
+      "badge": "Our Approach",
+      "title": "Every Transformation Begins With a Journey.",
+      "subtitle": "Every young person has potential. Through self-discovery, understanding, personal transformation, empowerment, and contribution, we help young people build a better future for themselves and their communities.",
+      "ctaPrimary": "Explore the Journey",
+      "ctaSecondary": "Join the Movement"
+    },
+    "stages": {
+      "eyebrow": "Five Connected Stages",
+      "heading": "The YTGP Transformation Journey",
+      "subtitle": "Five stages, each building on the last. Every student walks this structured path with the guidance of a trained mentor.",
+      "stageLabel": "Stage",
+      "focus": "Key focus areas",
+      "progress": "Journey progress",
+      "previous": "Previous",
+      "next": "Next stage"
+    },
+    "stage1": {
+      "title": "Discover",
+      "subtitle": "Discover Yourself. Recognize Your Potential.",
+      "body": "Students explore their identity, strengths, talents, values, and background, and begin to recognise the potential they already carry.",
+      "topics": ["Self-awareness", "Personal identity", "Strengths and weaknesses", "Personal values", "Talents and interests", "Self-confidence", "Discovering purpose"]
+    },
+    "stage2": {
+      "title": "Understand",
+      "subtitle": "Understand Your Challenges. Take Responsibility.",
+      "body": "Students examine the influences, pressures, emotions, and experiences that shape their choices, and learn to take responsibility for their actions.",
+      "topics": ["Understanding emotions", "Recognising personal challenges", "Decision-making", "Peer pressure", "Family and social relationships", "Responsibility", "Understanding consequences"]
+    },
+    "stage3": {
+      "title": "Transform",
+      "subtitle": "Change Your Mindset. Transform Your Behaviour.",
+      "body": "Students identify behaviours to change and build new habits grounded in self-discipline, resilience, and personal responsibility.",
+      "topics": ["Positive mindset", "Behaviour change", "Self-discipline", "Building positive habits", "Conflict resolution", "Resilience", "Personal responsibility"]
+    },
+    "stage4": {
+      "title": "Empower",
+      "subtitle": "Build Your Future. Become Independent and Responsible.",
+      "body": "Students develop the confidence, knowledge, skills, and practical abilities needed to take responsibility for their own future.",
+      "topics": ["Goal setting", "Personal development", "Leadership", "Life skills", "Career awareness", "Entrepreneurship", "Financial responsibility", "Self-reliance"]
+    },
+    "stage5": {
+      "title": "Contribute",
+      "subtitle": "Empower Others. Create Positive Change.",
+      "body": "Students use their growth and abilities to contribute positively to their families, schools, communities, and society.",
+      "topics": ["Community engagement", "Peer mentorship", "Positive leadership", "Volunteerism", "Social responsibility", "Helping others become independent", "Creating positive community impact"]
+    },
+    "how": {
+      "heading": "How the Journey Works",
+      "subtitle": "DISCOVER, UNDERSTAND, TRANSFORM, EMPOWER, CONTRIBUTE. Each stage builds on the one before it, moving from self-awareness to positive contribution.",
+      "note": "Growth is personal. Young people move through the journey at their own pace, supported by mentors rather than rushed by a fixed timetable."
+    },
+    "outcomes": {
+      "heading": "What Young People Develop",
+      "subtitle": "The journey builds the inner foundations and practical abilities that last well beyond the programme.",
+      "items": {
+        "selfAwareness": "Self-awareness",
+        "selfAwarenessDesc": "A clear understanding of identity, values, and potential.",
+        "positiveMindset": "Positive mindset",
+        "positiveMindsetDesc": "A constructive way of seeing challenges and possibilities.",
+        "responsible": "Responsible behaviour",
+        "responsibleDesc": "Choosing actions that respect self and others.",
+        "emotional": "Emotional understanding",
+        "emotionalDesc": "Recognising and managing emotions well.",
+        "discipline": "Self-discipline",
+        "disciplineDesc": "Consistency, focus, and healthy daily habits.",
+        "decisions": "Decision-making",
+        "decisionsDesc": "Thinking through choices and their consequences.",
+        "leadership": "Leadership",
+        "leadershipDesc": "Influencing others through service and example.",
+        "confidence": "Confidence",
+        "confidenceDesc": "Believing in one's ability to learn and grow.",
+        "selfReliance": "Self-reliance",
+        "selfRelianceDesc": "Taking ownership of goals and personal progress.",
+        "community": "Community responsibility",
+        "communityDesc": "Contributing to family, school, and society."
+      }
+    },
+    "bamboo": {
+      "eyebrow": "The Bamboo Lesson",
+      "heading": "Build Your Roots Before You Chase Your Growth.",
+      "body": "Strong growth begins with strong roots. Meaningful personal development takes patience, consistency, preparation, and a firm foundation. The bamboo reminds us that what is visible is only part of the story.",
+      "artLabel": "Illustration of bamboo, representing patient and rooted growth",
+      "point1": "Building strong roots represents developing character, values, discipline, and self-awareness.",
+      "point2": "Visible growth represents steady progress and personal development.",
+      "point3": "Standing strong represents resilience and responsibility under pressure.",
+      "point4": "Sharing growth represents contributing positively to others."
+    },
+    "philosophy": {
+      "eyebrow": "Our Transformation Philosophy",
+      "heading": "Challenges Do Not Define You.",
+      "quote": "Your challenges do not define who you become. What matters is how you choose to respond, the decisions you make, and the responsibility you take for building your future.",
+      "body": "Every young person carries potential. Positive change begins with mindset, grows through personal responsibility, and becomes sustainable when empowered young people turn around and empower others.",
+      "point1Title": "Every young person has potential",
+      "point1Body": "Potential is not reserved for a select few. It is discovered, developed, and directed.",
+      "point2Title": "Responsibility matters",
+      "point2Body": "Taking ownership of decisions is where real change begins.",
+      "point3Title": "Mindset comes first",
+      "point3Body": "A changed way of thinking makes lasting behaviour change possible.",
+      "point4Title": "Growth is meant to be shared",
+      "point4Body": "Empowered young people become the mentors and leaders of others."
+    },
+    "cta": {
+      "heading": "Your Journey Can Change Your Future.",
+      "body": "Discover your potential, transform your mindset, build your future, and become part of a generation creating positive change.",
+      "programs": "Explore Our Programs",
+      "contact": "Contact Us"
+    }
+  },
   "programs": {
     "heading": "Programs That Build Stronger Futures",
     "subtitle": "Twelve core learning modules guiding each student's transformation.",
@@ -61,6 +174,24 @@
     "heading": "Turning Transformation into Action",
     "subtitle": "Real programs implemented in real schools with real students.",
     "cta": "Explore Our Projects"
+  },
+  "resources": {
+    "heading": "Learning Materials and Educational Resources",
+    "subtitle": "Browse our collection of learning materials, guides, presentations, and educational content.",
+    "searchPlaceholder": "Search resources...",
+    "empty": "No resources published yet. Check back soon.",
+    "emptyCategory": "No resources in this category yet.",
+    "readMore": "Read more",
+    "cta": "Browse All Resources",
+    "categories": {
+      "all": "All",
+      "learningMaterials": "Learning Materials",
+      "trainingGuides": "Training Guides",
+      "educationalDocuments": "Educational Documents",
+      "videos": "Videos",
+      "presentations": "Presentations",
+      "reports": "Reports"
+    }
   },
   "partners": {
     "heading": "Together, We Can Build Stronger Futures",

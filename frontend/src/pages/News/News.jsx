@@ -1,29 +1,39 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Calendar, Tag, ArrowRight, Newspaper } from 'lucide-react';
 
 const CATEGORIES = ['ALL', 'NEWS', 'STORY', 'ANNOUNCEMENT', 'EVENT'];
 
 export default function News() {
+  const { i18n } = useTranslation();
+  const lang = (i18n.language || 'en').slice(0, 2);
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeCategory, setActiveCategory] = useState('ALL');
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
     const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
-    fetch(`${base}/news`)
+    fetch(`${base}/news?lang=${lang}`)
       .then((r) => r.json())
       .then((data) => {
+        if (!active) return;
         if (Array.isArray(data)) {
           setArticles(data);
         } else {
           setError('Unable to load news');
         }
       })
-      .catch(() => setError('Unable to load news'))
-      .finally(() => setLoading(false));
-  }, []);
+      .catch(() => active && setError('Unable to load news'))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [lang]);
 
   const filtered = activeCategory === 'ALL'
     ? articles
@@ -148,7 +158,7 @@ export default function News() {
                   </div>
 
                   <h2 className="font-bold text-lg text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-sky-600 transition-colors">
-                    {article.title_en}
+                    {article[`title_${lang}`] || article.title_en}
                   </h2>
 
                   <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">

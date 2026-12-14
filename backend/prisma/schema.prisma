@@ -233,6 +233,7 @@ model cells {
   name       String     @db.VarChar(100)
   created_at DateTime   @default(now()) @db.Timestamptz(6)
   sectors    sectors    @relation(fields: [sector_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cells_sector")
+  schools    schools[]
   villages   villages[]
 
   @@index([sector_id], map: "idx_cells_sector")
@@ -356,6 +357,8 @@ model consent_records {
   students            students           @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_consent_student")
   consent_types       consent_types?     @relation(fields: [consent_type_id], references: [id], onUpdate: NoAction, map: "fk_cr_type")
   document_versions   document_versions? @relation(fields: [document_version_id], references: [id], onUpdate: NoAction, map: "fk_cr_version")
+
+  @@index([student_id], map: "idx_cr_student")
 }
 
 model consent_types {
@@ -811,6 +814,8 @@ model mentor_reports {
   created_at   DateTime  @default(now()) @db.Timestamptz(6)
   users        users     @relation(fields: [mentor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mreport_mentor")
   schools      schools   @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mreport_school")
+
+  @@index([report_date(sort: Desc)], map: "idx_mentor_reports_date")
 }
 
 model notifications {
@@ -1031,6 +1036,7 @@ model provinces {
   created_at DateTime    @default(now()) @db.Timestamptz(6)
   districts  districts[]
   countries  countries   @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_provinces_country")
+  schools    schools[]
 
   @@unique([country_id, code], map: "uniq_provinces_code")
 }
@@ -1216,6 +1222,8 @@ model school_reports {
   created_at   DateTime @default(now()) @db.Timestamptz(6)
   users        users?   @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_sreport_creator")
   schools      schools  @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sreport_school")
+
+  @@index([report_month(sort: Desc)], map: "idx_school_reports_month")
 }
 
 model schools {
@@ -1231,6 +1239,10 @@ model schools {
   created_at                                                  DateTime                  @default(now()) @db.Timestamptz(6)
   updated_at                                                  DateTime                  @default(now()) @db.Timestamptz(6)
   district_id                                                 String?                   @db.Uuid
+  province_id                                                 String?                   @db.Uuid
+  sector_id                                                   String?                   @db.Uuid
+  cell_id                                                     String?                   @db.Uuid
+  village_id                                                  String?                   @db.Uuid
   announcements                                               announcements[]
   complaints                                                  complaints[]
   field_visits                                                field_visits[]
@@ -1239,7 +1251,11 @@ model schools {
   safeguarding_reports                                        safeguarding_reports[]
   school_assignments                                          school_assignments[]
   school_reports                                              school_reports[]
+  cells                                                       cells?                    @relation(fields: [cell_id], references: [id], onUpdate: NoAction, map: "fk_schools_cell")
   districts                                                   districts?                @relation(fields: [district_id], references: [id], onUpdate: NoAction, map: "fk_schools_district")
+  provinces                                                   provinces?                @relation(fields: [province_id], references: [id], onUpdate: NoAction, map: "fk_schools_province")
+  sectors                                                     sectors?                  @relation(fields: [sector_id], references: [id], onUpdate: NoAction, map: "fk_schools_sector")
+  villages                                                    villages?                 @relation(fields: [village_id], references: [id], onUpdate: NoAction, map: "fk_schools_village")
   student_groups                                              student_groups[]
   student_transfers_student_transfers_from_school_idToschools student_transfers[]       @relation("student_transfers_from_school_idToschools")
   student_transfers_student_transfers_to_school_idToschools   student_transfers[]       @relation("student_transfers_to_school_idToschools")
@@ -1256,6 +1272,7 @@ model sectors {
   code        String?   @db.VarChar(30)
   created_at  DateTime  @default(now()) @db.Timestamptz(6)
   cells       cells[]
+  schools     schools[]
   districts   districts @relation(fields: [district_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sectors_district")
 
   @@index([district_id], map: "idx_sectors_district")
@@ -1630,11 +1647,12 @@ model users {
 }
 
 model villages {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  cell_id    String   @db.Uuid
-  name       String   @db.VarChar(150)
-  created_at DateTime @default(now()) @db.Timestamptz(6)
-  cells      cells    @relation(fields: [cell_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_villages_cell")
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cell_id    String    @db.Uuid
+  name       String    @db.VarChar(150)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  schools    schools[]
+  cells      cells     @relation(fields: [cell_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_villages_cell")
 
   @@index([cell_id], map: "idx_villages_cell")
 }
@@ -1668,4 +1686,566 @@ model volunteers {
   created_at      DateTime          @default(now()) @db.Timestamptz(6)
   volunteer_hours volunteer_hours[]
   users           users?            @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_volunteer_user")
+}
+
+model newsletter_subscribers {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String    @unique(map: "uniq_newsletter_email") @db.VarChar(255)
+  full_name       String?   @db.VarChar(255)
+  source          String    @default("footer") @db.VarChar(50)
+  is_active       Boolean   @default(true)
+  subscribed_at   DateTime  @default(now()) @db.Timestamptz(6)
+  unsubscribed_at DateTime? @db.Timestamptz(6)
+}
+
+// ─────────────────────────────────────────────────────────────
+// RESOURCES (public learning library)
+// ─────────────────────────────────────────────────────────────
+
+model resources {
+  id             String    @id @default(uuid()) @db.Uuid
+  slug           String    @unique @db.VarChar(150)
+  title_en       String    @map("title_en") @db.VarChar(255)
+  title_rw       String?   @map("title_rw") @db.VarChar(255)
+  title_fr       String?   @map("title_fr") @db.VarChar(255)
+  description_en String?   @map("description_en") @db.Text
+  category       String    @db.VarChar(50)
+  cover_image    String?   @map("cover_image") @db.VarChar(500)
+  language       String    @default("en") @db.VarChar(5)
+  status         String    @default("DRAFT") @db.VarChar(20) // DRAFT | PUBLISHED | ARCHIVED
+  display_order  Int       @default(0) @map("display_order")
+  author_id      String?   @map("author_id") @db.Uuid
+  published_at   DateTime? @map("published_at") @db.Timestamptz(6)
+  created_at     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updated_at     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subtitles   resource_subtitles[]
+  attachments resource_attachments[]
+
+  @@index([status, category])
+  @@map("resources")
+}
+
+model resource_subtitles {
+  id            String   @id @default(uuid()) @db.Uuid
+  resource_id   String   @map("resource_id") @db.Uuid
+  title         String   @db.VarChar(255)
+  content_html  String   @map("content_html") @db.Text
+  display_order Int      @default(0) @map("display_order")
+  created_at    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  resource    resources              @relation(fields: [resource_id], references: [id], onDelete: Cascade)
+  attachments resource_attachments[]
+
+  @@index([resource_id, display_order])
+  @@map("resource_subtitles")
+}
+
+model resource_attachments {
+  id            String   @id @default(uuid()) @db.Uuid
+  resource_id   String?  @map("resource_id") @db.Uuid
+  subtitle_id   String?  @map("subtitle_id") @db.Uuid
+  file_title    String   @map("file_title") @db.VarChar(255)
+  file_description String? @map("file_description") @db.Text
+  file_type     String   @map("file_type") @db.VarChar(50)  // PDF | DOCX | PPTX | XLSX | IMAGE | VIDEO | OTHER
+  file_size     BigInt?  @map("file_size")
+  mime_type     String?  @map("mime_type") @db.VarChar(100)
+  storage_provider String @default("gofile") @map("storage_provider") @db.VarChar(30)
+  gofile_file_id   String? @map("gofile_file_id") @db.VarChar(100)
+  gofile_page_url  String? @map("gofile_page_url") @db.VarChar(500)
+  display_order Int      @default(0) @map("display_order")
+  visibility    String   @default("PUBLIC") @db.VarChar(20) // PUBLIC | RESTRICTED
+  uploaded_by   String?  @map("uploaded_by") @db.Uuid
+  uploaded_at   DateTime @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  resource resources?          @relation(fields: [resource_id], references: [id], onDelete: Cascade)
+  subtitle resource_subtitles? @relation(fields: [subtitle_id], references: [id], onDelete: Cascade)
+
+  @@index([resource_id])
+  @@index([subtitle_id])
+  @@map("resource_attachments")
+}
+
+// ─────────────────────────────────────────────────────────────
+// GOFILE STORAGE METADATA
+// ─────────────────────────────────────────────────────────────
+
+model gofile_folders {
+  id             String   @id @default(uuid()) @db.Uuid
+  path           String   @unique @db.VarChar(255) // e.g. "YTGP_WEBSITE/RESOURCES/LEARNING_MATERIALS"
+  gofile_folder_id String @map("gofile_folder_id") @db.VarChar(100)
+  parent_path    String?  @map("parent_path") @db.VarChar(255)
+  created_at     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("gofile_folders")
+}
+
+model geographic_sync_logs {
+  id            String   @id @default(uuid()) @db.Uuid
+  sync_type     String   @map("sync_type") @db.VarChar(30) // PROVINCES | DISTRICTS | FULL
+  status        String   @db.VarChar(20) // STARTED | SUCCESS | FAILED
+  items_synced  Int      @default(0) @map("items_synced")
+  error_message String?  @map("error_message") @db.Text
+  started_at    DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  finished_at   DateTime? @map("finished_at") @db.Timestamptz(6)
+
+  @@map("geographic_sync_logs")
+}
+// ═══════════════════════════════════════════════════════════════
+// RESOURCES MODULE
+// ═══════════════════════════════════════════════════════════════
+
+model resources {
+  id              String    @id @default(uuid()) @db.Uuid
+  slug            String    @unique @db.VarChar(200)
+  title_en        String    @map("title_en") @db.VarChar(255)
+  title_rw        String?   @map("title_rw") @db.VarChar(255)
+  title_fr        String?   @map("title_fr") @db.VarChar(255)
+  subtitle_en     String?   @map("subtitle_en") @db.VarChar(500)
+  subtitle_rw     String?   @map("subtitle_rw") @db.VarChar(500)
+  subtitle_fr     String?   @map("subtitle_fr") @db.VarChar(500)
+  short_desc_en   String?   @map("short_desc_en") @db.Text
+  short_desc_rw   String?   @map("short_desc_rw") @db.Text
+  short_desc_fr   String?   @map("short_desc_fr") @db.Text
+  content_en      String?   @map("content_en") @db.Text
+  content_rw      String?   @map("content_rw") @db.Text
+  content_fr      String?   @map("content_fr") @db.Text
+  category        String    @db.VarChar(50)
+  resource_type   String    @map("resource_type") @db.VarChar(30) @default("DOCUMENT")
+  language        String    @db.VarChar(5) @default("en")
+  author          String?   @db.VarChar(255)
+  featured_image  String?   @map("featured_image") @db.VarChar(500)
+  province_id     String?   @map("province_id") @db.Uuid
+  district_id     String?   @map("district_id") @db.Uuid
+  sector_id       String?   @map("sector_id") @db.Uuid
+  cell_id         String?   @map("cell_id") @db.Uuid
+  village_id      String?   @map("village_id") @db.Uuid
+  tags            String[]  @default([])
+  seo_title       String?   @map("seo_title") @db.VarChar(200)
+  seo_description String?   @map("seo_description") @db.Text
+  is_featured     Boolean   @default(false) @map("is_featured")
+  visibility      String    @db.VarChar(20) @default("PUBLIC")
+  status          String    @db.VarChar(20) @default("DRAFT")
+  display_order   Int       @default(0) @map("display_order")
+  view_count      Int       @default(0) @map("view_count")
+  download_count  Int       @default(0) @map("download_count")
+  author_id       String?   @map("author_id") @db.Uuid
+  published_at    DateTime? @map("published_at") @db.Timestamptz(6)
+  created_at      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updated_at      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  attachments resource_attachments[]
+
+  @@index([status, category, visibility])
+  @@index([slug])
+  @@index([is_featured])
+  @@map("resources")
+}
+
+model resource_attachments {
+  id              String    @id @default(uuid()) @db.Uuid
+  resource_id     String    @map("resource_id") @db.Uuid
+  subtitle_id     String?   @map("subtitle_id") @db.Uuid
+  file_title      String    @map("file_title") @db.VarChar(255)
+  file_description String?  @map("file_description") @db.Text
+  original_name   String    @map("original_name") @db.VarChar(500)
+  mime_type       String    @map("mime_type") @db.VarChar(100)
+  file_extension  String    @map("file_extension") @db.VarChar(20)
+  file_size       BigInt    @map("file_size")
+  gofile_file_id  String?   @map("gofile_file_id") @db.VarChar(100)
+  gofile_folder_id String?  @map("gofile_folder_id") @db.VarChar(100)
+  download_page   String?   @map("download_page") @db.VarChar(500)
+  share_code      String?   @map("share_code") @db.VarChar(100)
+  category        String    @db.VarChar(50)
+  visibility      String    @db.VarChar(20) @default("PUBLIC")
+  display_order   Int       @default(0) @map("display_order")
+  uploaded_by     String?   @map("uploaded_by") @db.Uuid
+  is_active       Boolean   @default(true) @map("is_active")
+  uploaded_at     DateTime  @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  resource resources @relation(fields: [resource_id], references: [id], onDelete: Cascade)
+
+  @@index([resource_id, display_order])
+  @@map("resource_attachments")
+}
+
+model resource_categories {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(50)
+  name_en     String   @map("name_en") @db.VarChar(100)
+  name_rw     String?  @map("name_rw") @db.VarChar(100)
+  name_fr     String?  @map("name_fr") @db.VarChar(100)
+  description String?  @db.Text
+  is_active   Boolean  @default(true) @map("is_active")
+  display_order Int    @default(0) @map("display_order")
+  created_at  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("resource_categories")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NEWS MODULE
+// ═══════════════════════════════════════════════════════════════
+
+model news_articles {
+  id              String    @id @default(uuid()) @db.Uuid
+  slug            String    @unique @db.VarChar(200)
+  title_en        String    @map("title_en") @db.VarChar(255)
+  title_rw        String?   @map("title_rw") @db.VarChar(255)
+  title_fr        String?   @map("title_fr") @db.VarChar(255)
+  subtitle_en     String?   @map("subtitle_en") @db.VarChar(500)
+  subtitle_rw     String?   @map("subtitle_rw") @db.VarChar(500)
+  subtitle_fr     String?   @map("subtitle_fr") @db.VarChar(500)
+  summary_en      String?   @map("summary_en") @db.Text
+  summary_rw      String?   @map("summary_rw") @db.Text
+  summary_fr      String?   @map("summary_fr") @db.Text
+  content_en      String?   @map("content_en") @db.Text
+  content_rw      String?   @map("content_rw") @db.Text
+  content_fr      String?   @map("content_fr") @db.Text
+  category        String    @db.VarChar(50) @default("NEWS")
+  featured_image  String?   @map("featured_image") @db.VarChar(500)
+  gallery         String[]  @default([])
+  videos          String[]  @default([])
+  documents       String[]  @default([])
+  author          String?   @db.VarChar(255)
+  author_id       String?   @map("author_id") @db.Uuid
+  tags            String[]  @default([])
+  language        String    @db.VarChar(5) @default("en")
+  province_id     String?   @map("province_id") @db.Uuid
+  district_id     String?   @map("district_id") @db.Uuid
+  sector_id       String?   @map("sector_id") @db.Uuid
+  cell_id         String?   @map("cell_id") @db.Uuid
+  village_id      String?   @map("village_id") @db.Uuid
+  seo_title       String?   @map("seo_title") @db.VarChar(200)
+  seo_description String?   @map("seo_description") @db.Text
+  is_featured     Boolean   @default(false) @map("is_featured")
+  visibility      String    @db.VarChar(20) @default("PUBLIC")
+  status          String    @db.VarChar(20) @default("DRAFT")
+  view_count      Int       @default(0) @map("view_count")
+  published_at    DateTime? @map("published_at") @db.Timestamptz(6)
+  created_at      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updated_at      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  attachments news_attachments[]
+
+  @@index([status, visibility, category])
+  @@index([slug])
+  @@index([is_featured])
+  @@map("news_articles")
+}
+
+model news_attachments {
+  id              String    @id @default(uuid()) @db.Uuid
+  news_id         String    @map("news_id") @db.Uuid
+  file_title      String    @map("file_title") @db.VarChar(255)
+  file_description String?  @map("file_description") @db.Text
+  original_name   String    @map("original_name") @db.VarChar(500)
+  mime_type       String    @map("mime_type") @db.VarChar(100)
+  file_extension  String    @map("file_extension") @db.VarChar(20)
+  file_size       BigInt    @map("file_size")
+  gofile_file_id  String?   @map("gofile_file_id") @db.VarChar(100)
+  gofile_folder_id String?  @map("gofile_folder_id") @db.VarChar(100)
+  download_page   String?   @map("download_page") @db.VarChar(500)
+  share_code      String?   @map("share_code") @db.VarChar(100)
+  category        String    @db.VarChar(50)
+  display_order   Int       @default(0) @map("display_order")
+  uploaded_by     String?   @map("uploaded_by") @db.Uuid
+  is_active       Boolean   @default(true) @map("is_active")
+  uploaded_at     DateTime  @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  news news_articles @relation(fields: [news_id], references: [id], onDelete: Cascade)
+
+  @@index([news_id, display_order])
+  @@map("news_attachments")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EVENTS MODULE
+// ═══════════════════════════════════════════════════════════════
+
+model events {
+  id              String    @id @default(uuid()) @db.Uuid
+  slug            String    @unique @db.VarChar(200)
+  title_en        String    @map("title_en") @db.VarChar(255)
+  title_rw        String?   @map("title_rw") @db.VarChar(255)
+  title_fr        String?   @map("title_fr") @db.VarChar(255)
+  subtitle_en     String?   @map("subtitle_en") @db.VarChar(500)
+  subtitle_rw     String?   @map("subtitle_rw") @db.VarChar(500)
+  subtitle_fr     String?   @map("subtitle_fr") @db.VarChar(500)
+  short_desc_en   String?   @map("short_desc_en") @db.Text
+  short_desc_rw   String?   @map("short_desc_rw") @db.Text
+  short_desc_fr   String?   @map("short_desc_fr") @db.Text
+  content_en      String?   @map("content_en") @db.Text
+  content_rw      String?   @map("content_rw") @db.Text
+  content_fr      String?   @map("content_fr") @db.Text
+  category        String    @db.VarChar(50) @default("EVENT")
+  featured_image  String?   @map("featured_image") @db.VarChar(500)
+  gallery         String[]  @default([])
+  videos          String[]  @default([])
+  documents       String[]  @default([])
+  start_date      DateTime  @map("start_date") @db.Timestamptz(6)
+  end_date        DateTime? @map("end_date") @db.Timestamptz(6)
+  start_time      String?   @map("start_time") @db.VarChar(10)
+  end_time        String?   @map("end_time") @db.VarChar(10)
+  timezone        String    @default("Africa/Kigali") @db.VarChar(50)
+  venue           String?   @db.VarChar(255)
+  province_id     String?   @map("province_id") @db.Uuid
+  district_id     String?   @map("district_id") @db.Uuid
+  sector_id       String?   @map("sector_id") @db.Uuid
+  cell_id         String?   @map("cell_id") @db.Uuid
+  village_id      String?   @map("village_id") @db.Uuid
+  organizer       String?   @db.VarChar(255)
+  contact_info    String?   @map("contact_info") @db.VarChar(255)
+  registration_link String? @map("registration_link") @db.VarChar(500)
+  language        String    @db.VarChar(5) @default("en")
+  is_featured     Boolean   @default(false) @map("is_featured")
+  visibility      String    @db.VarChar(20) @default("PUBLIC")
+  status          String    @db.VarChar(20) @default("DRAFT")
+  view_count      Int       @default(0) @map("view_count")
+  author_id       String?   @map("author_id") @db.Uuid
+  published_at    DateTime? @map("published_at") @db.Timestamptz(6)
+  created_at      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updated_at      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  attachments event_attachments[]
+
+  @@index([status, visibility])
+  @@index([slug])
+  @@index([start_date])
+  @@map("events")
+}
+
+model event_attachments {
+  id              String    @id @default(uuid()) @db.Uuid
+  event_id        String    @map("event_id") @db.Uuid
+  file_title      String    @map("file_title") @db.VarChar(255)
+  file_description String?  @map("file_description") @db.Text
+  original_name   String    @map("original_name") @db.VarChar(500)
+  mime_type       String    @map("mime_type") @db.VarChar(100)
+  file_extension  String    @map("file_extension") @db.VarChar(20)
+  file_size       BigInt    @map("file_size")
+  gofile_file_id  String?   @map("gofile_file_id") @db.VarChar(100)
+  gofile_folder_id String?  @map("gofile_folder_id") @db.VarChar(100)
+  download_page   String?   @map("download_page") @db.VarChar(500)
+  share_code      String?   @map("share_code") @db.VarChar(100)
+  category        String    @db.VarChar(50)
+  display_order   Int       @default(0) @map("display_order")
+  uploaded_by     String?   @map("uploaded_by") @db.Uuid
+  is_active       Boolean   @default(true) @map("is_active")
+  uploaded_at     DateTime  @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  event events @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@index([event_id, display_order])
+  @@map("event_attachments")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CO-FOUNDERS MODULE
+// ═══════════════════════════════════════════════════════════════
+
+model co_founders {
+  id                String    @id @default(uuid()) @db.Uuid
+  slug              String    @unique @db.VarChar(200)
+  full_name         String    @map("full_name") @db.VarChar(255)
+  display_name      String?   @map("display_name") @db.VarChar(255)
+  profile_photo     String?   @map("profile_photo") @db.VarChar(500)
+  alt_photo         String?   @map("alt_photo") @db.VarChar(500)
+  professional_title String?  @map("professional_title") @db.VarChar(255)
+  current_position  String?   @map("current_position") @db.VarChar(255)
+  professional_headline String? @map("professional_headline") @db.VarChar(500)
+  short_bio         String?   @map("short_bio") @db.Text
+  full_bio          String?   @map("full_bio") @db.Text
+  date_of_birth     DateTime? @map("date_of_birth") @db.Date
+  nationality       String?   @db.VarChar(100)
+  country           String?   @db.VarChar(100)
+  province_id       String?   @map("province_id") @db.Uuid
+  district_id       String?   @map("district_id") @db.Uuid
+  sector_id         String?   @map("sector_id") @db.Uuid
+  cell_id           String?   @map("cell_id") @db.Uuid
+  village_id        String?   @map("village_id") @db.Uuid
+  contact_email     String?   @map("contact_email") @db.VarChar(255)
+  contact_phone     String?   @map("contact_phone") @db.VarChar(50)
+  personal_website  String?   @map("personal_website") @db.VarChar(500)
+  languages         String[]  @default([])
+  interests         String[]  @default([])
+  expertise         String[]  @default([])
+  role_in_founding  String?   @map("role_in_founding") @db.Text
+  current_responsibilities String? @map("current_responsibilities") @db.Text
+  leadership_experience String? @map("leadership_experience") @db.Text
+  vision            String?   @db.Text
+  personal_statement String?  @map("personal_statement") @db.Text
+  show_dob_publicly Boolean   @default(false) @map("show_dob_publicly")
+  show_contact_publicly Boolean @default(false) @map("show_contact_publicly")
+  is_featured       Boolean   @default(false) @map("is_featured")
+  visibility        String    @db.VarChar(20) @default("PUBLIC")
+  status            String    @db.VarChar(20) @default("DRAFT")
+  display_order     Int       @default(0) @map("display_order")
+  published_at      DateTime? @map("published_at") @db.Timestamptz(6)
+  created_at        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updated_at        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  education     co_founder_education[]
+  experience    co_founder_experience[]
+  skills        co_founder_skills[]
+  achievements  co_founder_achievements[]
+  gallery       co_founder_gallery[]
+  social_links  co_founder_social_links[]
+
+  @@index([status, visibility, is_featured])
+  @@index([slug])
+  @@map("co_founders")
+}
+
+model co_founder_education {
+  id              String    @id @default(uuid()) @db.Uuid
+  co_founder_id   String    @map("co_founder_id") @db.Uuid
+  institution     String    @db.VarChar(255)
+  qualification   String?   @db.VarChar(255)
+  field_of_study  String?   @map("field_of_study") @db.VarChar(255)
+  education_level String?   @map("education_level") @db.VarChar(100)
+  start_year      Int?      @map("start_year")
+  completion_year Int?      @map("completion_year")
+  description     String?   @db.Text
+  document_url    String?   @map("document_url") @db.VarChar(500)
+  display_order   Int       @default(0) @map("display_order")
+
+  co_founder co_founders @relation(fields: [co_founder_id], references: [id], onDelete: Cascade)
+
+  @@index([co_founder_id, display_order])
+  @@map("co_founder_education")
+}
+
+model co_founder_experience {
+  id              String    @id @default(uuid()) @db.Uuid
+  co_founder_id   String    @map("co_founder_id") @db.Uuid
+  organization    String    @db.VarChar(255)
+  position        String?   @db.VarChar(255)
+  employment_type String?   @map("employment_type") @db.VarChar(100)
+  start_date      DateTime? @map("start_date") @db.Date
+  end_date        DateTime? @map("end_date") @db.Date
+  is_current      Boolean   @default(false) @map("is_current")
+  description     String?   @db.Text
+  responsibilities String?  @db.Text
+  achievements    String?   @db.Text
+  skills          String[]  @default([])
+  display_order   Int       @default(0) @map("display_order")
+
+  co_founder co_founders @relation(fields: [co_founder_id], references: [id], onDelete: Cascade)
+
+  @@index([co_founder_id, display_order])
+  @@map("co_founder_experience")
+}
+
+model co_founder_skills {
+  id              String    @id @default(uuid()) @db.Uuid
+  co_founder_id   String    @map("co_founder_id") @db.Uuid
+  name            String    @db.VarChar(255)
+  category        String?   @db.VarChar(100)
+  proficiency     String?   @db.VarChar(50)
+  display_order   Int       @default(0) @map("display_order")
+
+  co_founder co_founders @relation(fields: [co_founder_id], references: [id], onDelete: Cascade)
+
+  @@index([co_founder_id])
+  @@map("co_founder_skills")
+}
+
+model co_founder_achievements {
+  id              String    @id @default(uuid()) @db.Uuid
+  co_founder_id   String    @map("co_founder_id") @db.Uuid
+  title           String    @db.VarChar(255)
+  description     String?   @db.Text
+  year            Int?
+  category        String?   @db.VarChar(100)
+  display_order   Int       @default(0) @map("display_order")
+
+  co_founder co_founders @relation(fields: [co_founder_id], references: [id], onDelete: Cascade)
+
+  @@index([co_founder_id])
+  @@map("co_founder_achievements")
+}
+
+model co_founder_gallery {
+  id              String    @id @default(uuid()) @db.Uuid
+  co_founder_id   String    @map("co_founder_id") @db.Uuid
+  media_url       String    @map("media_url") @db.VarChar(500)
+  media_type      String    @map("media_type") @db.VarChar(30) @default("IMAGE")
+  caption         String?   @db.VarChar(500)
+  description     String?   @db.Text
+  display_order   Int       @default(0) @map("display_order")
+
+  co_founder co_founders @relation(fields: [co_founder_id], references: [id], onDelete: Cascade)
+
+  @@index([co_founder_id, display_order])
+  @@map("co_founder_gallery")
+}
+
+model co_founder_social_links {
+  id              String    @id @default(uuid()) @db.Uuid
+  co_founder_id   String    @map("co_founder_id") @db.Uuid
+  platform        String    @db.VarChar(50)
+  profile_url     String    @map("profile_url") @db.VarChar(500)
+  label           String?   @db.VarChar(100)
+  is_active       Boolean   @default(true) @map("is_active")
+  is_public       Boolean   @default(true) @map("is_public")
+  display_order   Int       @default(0) @map("display_order")
+  created_at      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  co_founder co_founders @relation(fields: [co_founder_id], references: [id], onDelete: Cascade)
+
+  @@index([co_founder_id, display_order])
+  @@map("co_founder_social_links")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STORAGE + GEOGRAPHIC CACHE
+// ═══════════════════════════════════════════════════════════════
+
+model storage_folders {
+  id               String   @id @default(uuid()) @db.Uuid
+  path             String   @unique @db.VarChar(255)
+  gofile_folder_id String   @map("gofile_folder_id") @db.VarChar(100)
+  parent_path      String?  @map("parent_path") @db.VarChar(255)
+  created_at       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updated_at       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("storage_folders")
+}
+
+model uploaded_files {
+  id              String    @id @default(uuid()) @db.Uuid
+  original_name   String    @map("original_name") @db.VarChar(500)
+  stored_name     String?   @map("stored_name") @db.VarChar(500)
+  mime_type       String    @map("mime_type") @db.VarChar(100)
+  file_extension  String    @map("file_extension") @db.VarChar(20)
+  file_size       BigInt    @map("file_size")
+  gofile_file_id  String?   @map("gofile_file_id") @db.VarChar(100)
+  gofile_folder_id String?  @map("gofile_folder_id") @db.VarChar(100)
+  download_page   String?   @map("download_page") @db.VarChar(500)
+  share_code      String?   @map("share_code") @db.VarChar(100)
+  category        String    @db.VarChar(50)
+  visibility      String    @db.VarChar(20) @default("PUBLIC")
+  access_scope    String    @map("access_scope") @db.VarChar(30) @default("PUBLIC")
+  related_entity_type String? @map("related_entity_type") @db.VarChar(50)
+  related_entity_id   String? @map("related_entity_id") @db.Uuid
+  uploaded_by     String?   @map("uploaded_by") @db.Uuid
+  is_active       Boolean   @default(true) @map("is_active")
+  uploaded_at     DateTime  @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  @@index([category, is_active])
+  @@index([related_entity_type, related_entity_id])
+  @@map("uploaded_files")
+}
+
+model geographic_sync_logs {
+  id            String    @id @default(uuid()) @db.Uuid
+  sync_type     String    @map("sync_type") @db.VarChar(30)
+  status        String    @db.VarChar(20)
+  items_synced  Int       @default(0) @map("items_synced")
+  error_message String?   @map("error_message") @db.Text
+  started_at    DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  finished_at   DateTime? @map("finished_at") @db.Timestamptz(6)
+
+  @@map("geographic_sync_logs")
 }

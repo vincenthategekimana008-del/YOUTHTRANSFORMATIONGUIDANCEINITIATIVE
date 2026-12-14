@@ -2,10 +2,13 @@
   "nav": {
     "home": "Ahabanza",
     "about": "Ibyerekeye",
+    "coFounders": "Abashinze",
     "journey": "Urugendo rw'Ihinduka",
     "programs": "Gahunda",
     "projects": "Imishinga",
+    "resources": "Ibikoresho",
     "news": "Amakuru",
+    "events": "Ibirori",
     "partners": "Abafatanyabikorwa",
     "contact": "Twandikire",
     "login": "Injira",
@@ -61,6 +64,24 @@
     "heading": "Guhindura ihinduka mu bikorwa",
     "subtitle": "Gahunda z'ukuri zisakazwa mu mashuri nyayo n'abanyeshuri nyabo.",
     "cta": "Reba imishinga yacu"
+  },
+  "resources": {
+    "heading": "Ibikoresho byo Kwiga n'Ibikoresho by'Uburezi",
+    "subtitle": "Reba urutonde rw'ibikoresho byo kwiga, inyoborabushisho, ibiganiro, n'ibindi bikoresho by'uburezi.",
+    "searchPlaceholder": "Shakisha ibikoresho...",
+    "empty": "Nta bikoresho byatangajwe ubu. Ongera uze vuba.",
+    "emptyCategory": "Nta bikoresho muri iki cyiciro ubu.",
+    "readMore": "Soma byinshi",
+    "cta": "Reba ibikoresho byose",
+    "categories": {
+      "all": "Byose",
+      "learningMaterials": "Ibikoresho byo Kwiga",
+      "trainingGuides": "Inyoborabushisho z'Amahugurwa",
+      "educationalDocuments": "Inyandiko z'Uburezi",
+      "videos": "Videwo",
+      "presentations": "Ibiganiro",
+      "reports": "Raporo"
+    }
   },
   "partners": {
     "heading": "Dufatanyije, dushobora kubaka ejo hazaza hakomeye",

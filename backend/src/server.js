@@ -5,9 +5,11 @@ import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
 import 'dotenv/config';
 
+import coFoundersRoutes from './routes/coFounders.routes.js';
 // Public route modules
 import contactRoutes from './routes/public/contact.routes.js';
 import newsRoutes from './routes/public/news.routes.js';
+import eventsPublicRoutes from './routes/public/events.routes.js';
 import projectsRoutes from './routes/public/projects.routes.js';
 import partnerApplicationsRoutes from './routes/public/partnerApplications.routes.js';
 import donationsRoutes from './routes/public/donations.routes.js';
@@ -25,11 +27,28 @@ import adminSettingsRoutes from './routes/admin/settings.routes.js';
 import adminGroupsRoutes from './routes/admin/groups.routes.js';
 import adminMentorsRoutes from './routes/admin/mentors.routes.js';
 import adminStudentDetailRoutes from './routes/admin/studentDetail.routes.js';
+import adminGeoRoutes from './routes/admin/geo.routes.js';
+import adminArticlesRoutes from './routes/admin/articles.routes.js';
+import adminEventsRoutes from './routes/admin/events.routes.js';
+
+import resourcesRoutes from './routes/resources.routes.js';
+import ahantu from './services/ahantu.service.js';
+import gofile from './services/gofile.service.js';
+
+import geographicRoutes from './modules/geographic/geographic.routes.js';
+import storageRoutes from './modules/storage/storage.routes.js';
 
 const prisma = new PrismaClient();
 const app = express();
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_ACCESS_SECRET || 'dev-only-change-me';
+
+// Prisma returns BigInt for some PostgreSQL aggregates (e.g. COUNT, BIGINT
+// columns). JSON.stringify cannot serialise BigInt, so convert it to a string
+// before any response is written.
+app.set('json replacer', (_key, value) =>
+  typeof value === 'bigint' ? value.toString() : value
+);
 
 // ─────────────────────────────────────────────────────────────
 // MIDDLEWARE
@@ -57,7 +76,7 @@ app.get('/api/v1/health/db', async (_req, res) => {
   try {
     const rows = await prisma.$queryRaw`
       SELECT current_database() AS db,
-             (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public') AS table_count
+             (SELECT COUNT(*)::int FROM information_schema.tables WHERE table_schema='public') AS table_count
     `;
     res.json({ status: 'ok', ...rows[0] });
   } catch (err) {
@@ -157,10 +176,15 @@ app.get('/api/v1/social-media', async (_req, res) => {
 // ─────────────────────────────────────────────────────────────
 app.use('/api/v1', contactRoutes);
 app.use('/api/v1', newsRoutes);
+app.use('/api/v1', eventsPublicRoutes);
 app.use('/api/v1', projectsRoutes);
 app.use('/api/v1', partnerApplicationsRoutes);
 app.use('/api/v1', donationsRoutes);
 app.use('/api/v1', newsletterRoutes);
+
+app.use('/api/v1', geographicRoutes);
+app.use('/api/v1', storageRoutes);
+app.use('/api/v1', resourcesRoutes);
 
 // ─────────────────────────────────────────────────────────────
 // ADMIN MODULAR ROUTES
@@ -176,6 +200,20 @@ app.use('/api/v1', adminSettingsRoutes);
 app.use('/api/v1', adminGroupsRoutes);
 app.use('/api/v1', adminMentorsRoutes);
 app.use('/api/v1', adminStudentDetailRoutes);
+app.use('/api/v1', adminGeoRoutes);
+app.use('/api/v1', adminArticlesRoutes);
+app.use('/api/v1', adminEventsRoutes);
+
+app.use('/api/v1', coFoundersRoutes);
+
+// Integration status endpoints
+app.get('/api/v1/integrations/status', async (_req, res) => {
+  const [ahantuStatus, gofileStatus] = await Promise.all([
+    ahantu.checkStatus().catch((e) => ({ ok: false, reason: e.message })),
+    gofile.checkStatus().catch((e) => ({ ok: false, reason: e.message })),
+  ]);
+  res.json({ ahantu: ahantuStatus, gofile: gofileStatus });
+});
 
 // ─────────────────────────────────────────────────────────────
 // 404 + ERROR
@@ -186,6 +224,9 @@ app.use((req, res) => {
 
 app.use((err, _req, res, _next) => {
   console.error('unhandled_error', err);
+  if (err.code === 'COFOUNDER_SCHEMA_MISSING') {
+    return res.status(503).json({ error: 'Service unavailable', message: err.message });
+  }
   res.status(500).json({ error: 'Internal error', message: err.message });
 });
 

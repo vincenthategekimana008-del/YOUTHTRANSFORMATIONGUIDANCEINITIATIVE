@@ -36,12 +36,14 @@ export default function Header() {
     { to: '/journey', label: t('nav.journey') },
     { to: '/programs', label: t('nav.programs') },
     { to: '/projects', label: t('nav.projects') },
+    { to: '/resources', label: t('nav.resources') || 'Resources' },
+    { to: '/co-founders', label: t('nav.coFounders') || 'Co-Founders' },
     { to: '/news', label: t('nav.news') },
+    { to: '/events', label: t('nav.events') || 'Events' },
     { to: '/partners', label: t('nav.partners') },
     { to: '/contact', label: t('nav.contact') },
   ];
 
-  // Close dropdowns on outside click
   useEffect(() => {
     const handle = (e) => {
       if (langRef.current && !langRef.current.contains(e.target)) setLangOpen(false);
@@ -51,7 +53,6 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handle);
   }, []);
 
-  // Apply theme whenever it changes
   useEffect(() => {
     localStorage.setItem('ytgp_theme', theme);
     const isDark =
@@ -73,7 +74,6 @@ export default function Header() {
   return (
     <header className="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-gray-200 dark:border-slate-700 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <div className="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center text-white font-bold">
             Y
@@ -86,15 +86,14 @@ export default function Header() {
           </div>
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-5 flex-1 justify-center">
+        <nav className="hidden lg:flex items-center gap-2 xl:gap-4 flex-1 justify-center">
           {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               end={n.to === '/'}
               className={({ isActive }) =>
-                'text-sm font-medium transition-colors ' +
+                'text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap ' +
                 (isActive
                   ? 'text-sky-500'
                   : 'text-gray-700 dark:text-gray-300 hover:text-sky-500')
@@ -105,9 +104,7 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Right controls */}
         <div className="flex items-center gap-1 sm:gap-2">
-          {/* Language selector */}
           <div className="relative" ref={langRef}>
             <button
               onClick={() => { setLangOpen(!langOpen); setThemeOpen(false); }}
@@ -150,7 +147,6 @@ export default function Header() {
             )}
           </div>
 
-          {/* Theme selector */}
           <div className="relative" ref={themeRef}>
             <button
               onClick={() => { setThemeOpen(!themeOpen); setLangOpen(false); }}
@@ -194,7 +190,6 @@ export default function Header() {
             )}
           </div>
 
-          {/* Dashboard / Get in Touch */}
           {isAdmin ? (
             <Link
               to="/admin"
@@ -212,7 +207,6 @@ export default function Header() {
             </Link>
           )}
 
-          {/* Mobile menu button */}
           <button
             onClick={() => setOpen(!open)}
             className="lg:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
@@ -223,7 +217,6 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile menu */}
       {open && (
         <div className="lg:hidden border-t border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 space-y-1">
           {NAV.map((n) => (
@@ -243,9 +236,7 @@ export default function Header() {
             </NavLink>
           ))}
 
-          {/* Mobile controls */}
           <div className="pt-3 mt-2 border-t border-gray-200 dark:border-slate-700 space-y-2">
-            {/* Language row */}
             <div>
               <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-1.5 px-1">
                 Language
@@ -267,7 +258,6 @@ export default function Header() {
               </div>
             </div>
 
-            {/* Theme row */}
             <div>
               <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-1.5 px-1">
                 Theme
@@ -293,7 +283,6 @@ export default function Header() {
               </div>
             </div>
 
-            {/* CTA */}
             {isAdmin ? (
               <Link
                 to="/admin"

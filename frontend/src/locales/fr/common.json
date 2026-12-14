@@ -2,10 +2,12 @@
   "nav": {
     "home": "Accueil",
     "about": "À propos",
+    "coFounders": "Co-fondateurs",
     "journey": "Parcours de transformation",
     "programs": "Programmes",
     "projects": "Projets",
     "news": "Actualités",
+    "events": "Événements",
     "partners": "Partenaires",
     "contact": "Contact",
     "login": "Connexion",

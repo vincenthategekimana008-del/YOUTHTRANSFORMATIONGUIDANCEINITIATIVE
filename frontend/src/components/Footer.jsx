@@ -153,10 +153,12 @@ export default function Footer() {
               {[
                 { to: '/', label: 'Home' },
                 { to: '/about', label: 'About' },
+                { to: '/co-founders', label: 'Co-Founders' },
                 { to: '/journey', label: 'Transformation Journey' },
                 { to: '/programs', label: 'Programs' },
                 { to: '/projects', label: 'Projects' },
                 { to: '/news', label: 'News' },
+                { to: '/events', label: 'Events' },
                 { to: '/partners', label: 'Partners' },
                 { to: '/contact', label: 'Contact' },
               ].map((item) => (
