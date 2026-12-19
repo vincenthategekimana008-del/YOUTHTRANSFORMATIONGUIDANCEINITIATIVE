@@ -58,7 +58,7 @@ router.get('/admin/students/:id', auth, async (req, res) => {
 // Auto-generate student code
 async function generateStudentCode() {
   const year = new Date().getFullYear();
-  const prefix = `YTGP-${year}-`;
+  const prefix = `YTGI-${year}-`;
   const last = await prisma.students.findFirst({
     where: { student_code: { startsWith: prefix } },
     orderBy: { student_code: 'desc' },

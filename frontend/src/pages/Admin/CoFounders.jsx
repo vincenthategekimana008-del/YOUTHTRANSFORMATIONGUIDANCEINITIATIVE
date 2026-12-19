@@ -18,7 +18,7 @@ const SOCIAL_PLATFORMS = [
 const STEPS = [
   { key: 'basic', label: 'Basic Info', icon: 'user' },
   { key: 'contact', label: 'Contact', icon: 'mail' },
-  { key: 'role', label: 'YTGP Role', icon: 'briefcase' },
+  { key: 'role', label: 'YTGI Role', icon: 'briefcase' },
   { key: 'publish', label: 'Publishing', icon: 'settings' },
   { key: 'nested', label: 'Details', icon: 'layers' },
 ];
@@ -162,7 +162,7 @@ export default function AdminCoFounders() {
   const [socialLinks, setSocialLinks] = useState([]);
   const [nestedModal, setNestedModal] = useState(null);
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -593,7 +593,7 @@ export default function AdminCoFounders() {
                     <Input label="Full Name *" value={form.full_name} onChange={(v) => setForm({ ...form, full_name: v })} required />
                     <Input label="Display Name" value={form.display_name} onChange={(v) => setForm({ ...form, display_name: v })} />
                     <Input label="Professional Title" value={form.professional_title} onChange={(v) => setForm({ ...form, professional_title: v })} />
-                    <Input label="Current Position in YTGP" value={form.current_position} onChange={(v) => setForm({ ...form, current_position: v })} />
+                    <Input label="Current Position in YTGI" value={form.current_position} onChange={(v) => setForm({ ...form, current_position: v })} />
                     <Input label="Profile Photo URL" value={form.profile_photo} onChange={(v) => setForm({ ...form, profile_photo: v })} />
                     <Input label="Alternative Photo URL" value={form.alt_photo} onChange={(v) => setForm({ ...form, alt_photo: v })} />
                   </div>
@@ -679,8 +679,8 @@ export default function AdminCoFounders() {
 
               {currentStep === 'role' && (
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">YTGP Role & Vision</h4>
-                  <Textarea label="Role in founding YTGP" value={form.role_in_founding} onChange={(v) => setForm({ ...form, role_in_founding: v })} rows={3} />
+                  <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">YTGI Role & Vision</h4>
+                  <Textarea label="Role in founding YTGI" value={form.role_in_founding} onChange={(v) => setForm({ ...form, role_in_founding: v })} rows={3} />
                   <Textarea label="Current Responsibilities" value={form.current_responsibilities} onChange={(v) => setForm({ ...form, current_responsibilities: v })} rows={3} />
                   <Textarea label="Leadership Experience" value={form.leadership_experience} onChange={(v) => setForm({ ...form, leadership_experience: v })} rows={3} />
                   <Textarea label="Personal Vision" value={form.vision} onChange={(v) => setForm({ ...form, vision: v })} rows={3} />

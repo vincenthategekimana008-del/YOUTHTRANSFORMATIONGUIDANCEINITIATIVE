@@ -21,19 +21,19 @@
     "headline4": "Build the Future.",
     "subtitle": "Empowering young people in Rwanda to discover their potential, overcome challenges, and contribute positively to their communities.",
     "ctaPrimary": "Explore Our Programs",
-    "ctaSecondary": "Learn About YTGP",
+    "ctaSecondary": "Learn About YTGI",
     "ctaDonate": "Donate"
   },
   "intro": {
     "heading": "Building a Future Through Personal Transformation",
-    "body": "YTGP is a structured personal transformation and development initiative focused on secondary-school students.",
+    "body": "YTGI is a structured personal transformation and development initiative focused on secondary-school students.",
     "cta": "Discover Who We Are"
   },
   "philosophy": {
     "heading": "Our Philosophy",
     "quote": "The challenges young people face should not determine who they become. What matters is how they understand those challenges, respond to them, and take responsibility for shaping their future.",
     "p1Title": "Structured, Not Motivational",
-    "p1Body": "YTGP is a complete personal transformation journey, not a single motivational event.",
+    "p1Body": "YTGI is a complete personal transformation journey, not a single motivational event.",
     "p2Title": "Identity First",
     "p2Body": "We help students discover who they are before asking them to change behaviour.",
     "p3Title": "Responsibility",
@@ -65,7 +65,7 @@
     },
     "stages": {
       "eyebrow": "Five Connected Stages",
-      "heading": "The YTGP Transformation Journey",
+      "heading": "The YTGI Transformation Journey",
       "subtitle": "Five stages, each building on the last. Every student walks this structured path with the guidance of a trained mentor.",
       "stageLabel": "Stage",
       "focus": "Key focus areas",
@@ -206,14 +206,14 @@
   "donate": {
     "heading": "Invest in a Young Person's Future",
     "subtitle": "Your support makes transformation possible.",
-    "cta": "Donate to YTGP"
+    "cta": "Donate to YTGI"
   },
   "contactCTA": {
     "heading": "Be Part of the Transformation",
     "text": "Join us in empowering young people to discover their potential, take responsibility for their future, and contribute positively to society.",
     "ctaContact": "Get in Touch",
     "ctaPartner": "Become a Partner",
-    "ctaSupport": "Support YTGP"
+    "ctaSupport": "Support YTGI"
   },
   "footer": {
     "tagline": "A structured personal transformation and development journey for secondary-school students.",
@@ -226,11 +226,11 @@
     "faq": "Frequently Asked Questions",
     "accessibility": "Accessibility",
     "contact": "Contact",
-    "followUs": "Follow YTGP",
+    "followUs": "Follow YTGI",
     "socialEmpty": "Our social media pages are being set up. Check back soon.",
     "socialError": "Social links unavailable right now.",
     "address": "Kigali, Rwanda",
-    "copyright": "Youth Transformation and Guidance Program. All rights reserved."
+    "copyright": "Youth Transformation and Guidance Initiatives. All rights reserved."
   },
   "language": {
     "label": "Language",

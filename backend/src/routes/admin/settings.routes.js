@@ -1,10 +1,34 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import multer from 'multer';
+import fs from 'fs';
+import path from 'path';
 
 const router = Router();
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_ACCESS_SECRET || 'dev-only-change-me';
+
+const brandingDir = path.join(process.cwd(), 'uploads', 'branding');
+if (!fs.existsSync(brandingDir)) fs.mkdirSync(brandingDir, { recursive: true });
+
+const logoStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, brandingDir),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase() || '.png';
+    cb(null, `ytgi-logo-${Date.now()}${ext}`);
+  },
+});
+
+const logoUpload = multer({
+  storage: logoStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml', 'image/gif'];
+    if (allowed.includes(file.mimetype)) cb(null, true);
+    else cb(new Error('Only image files are allowed (PNG, JPG, WEBP, SVG, GIF).'));
+  },
+});
 
 function auth(req, res, next) {
   const h = req.headers.authorization || '';
@@ -50,6 +74,30 @@ router.put('/admin/settings/:key', auth, superAdminOnly, async (req, res) => {
     });
     res.json(saved);
   } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Upload logo image and save its URL in settings
+router.post('/admin/settings/logo/upload', auth, superAdminOnly, (req, res) => {
+  logoUpload.single('logo')(req, res, async (err) => {
+    if (err) return res.status(400).json({ error: err.message || 'Upload failed' });
+    if (!req.file) return res.status(400).json({ error: 'No logo file uploaded' });
+    try {
+      const fileUrl = `${req.protocol}://${req.get('host')}/uploads/branding/${req.file.filename}`;
+      const saved = await prisma.system_settings.upsert({
+        where: { key: 'branding.logo_url' },
+        update: { value: fileUrl, updated_by: req.user.id, updated_at: new Date() },
+        create: {
+          key: 'branding.logo_url',
+          value: fileUrl,
+          description: 'Public website logo URL',
+          updated_by: req.user.id,
+        },
+      });
+      res.json({ ok: true, key: saved.key, value: fileUrl, file: req.file.filename });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  });
 });
 
 // DELETE a setting

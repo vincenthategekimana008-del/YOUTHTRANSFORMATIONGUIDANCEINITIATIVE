@@ -6,6 +6,7 @@ import {
   ChevronDown, ChevronUp, GraduationCap, DollarSign, Handshake,
   CheckCircle2, Sparkles, X
 } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const MODULES = [
   {
@@ -314,36 +315,25 @@ export default function Programs() {
   return (
     <>
       {/* HERO */}
-      <section className="relative bg-gradient-to-br from-sky-600 via-sky-700 to-sky-900 text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_70%_30%,_white,_transparent_60%)]" />
-        <div className="relative max-w-7xl mx-auto px-4 py-20 md:py-28">
-          <div className="max-w-3xl">
-            <div className="text-xs font-bold text-sky-200 tracking-widest mb-3 uppercase">
-              Our Programs
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              Programs That Build<br className="hidden md:inline" /> Stronger Futures
-            </h1>
-            <p className="text-lg text-sky-50 mb-4">
-              Twelve structured learning modules guide each student's transformation
-              from self-discovery to community contribution.
-            </p>
-            <p className="text-lg text-sky-50 mb-8">
-              Every module is 90 minutes, delivered over 6 months, by trained mentors
-              in a small group setting.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a href="#modules" className="inline-flex items-center gap-2 bg-white text-sky-700 px-6 py-3 rounded-lg font-semibold hover:bg-sky-50 transition">
-                Explore Modules
-                <ArrowRight className="w-5 h-5" />
-              </a>
-              <Link to="/contact" className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-sky-700 transition">
-                Bring YTGP to Your School
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Our Programs"
+        title="Programs That Build"
+        titleAccent="Stronger Futures"
+        description="Twelve structured learning modules guide each student's transformation from self-discovery to community contribution. Every module is 90 minutes, delivered over 6 months by trained mentors."
+        backgroundImage="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-sky-900/80 via-indigo-900/70 to-slate-900/80"
+        actions={[
+          { label: 'Explore Modules', href: '#modules', trailingIcon: ArrowRight },
+          { label: 'Bring YTGI to Your School', to: '/contact', variant: 'secondary' },
+        ]}
+        rightImage="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="Students in a structured learning session"
+        rightBadge="12 modules"
+        rightTitle="A practical path to growth"
+        rightDescription="Discover the modules that help students build confidence, discipline, and purpose."
+        rightCtaLabel="Explore modules"
+        rightCtaHref="#modules"
+      />
 
       {/* STATS */}
       <section className="max-w-7xl mx-auto px-4 -mt-12 relative z-10">
@@ -378,7 +368,7 @@ export default function Programs() {
         </div>
         <div className="grid md:grid-cols-3 gap-6">
           {[
-            { icon: GraduationCap, title: 'Trained mentors', body: 'Each school has one dedicated mentor, trained in YTGP methodology, safeguarding, and youth guidance.' },
+            { icon: GraduationCap, title: 'Trained mentors', body: 'Each school has one dedicated mentor, trained in YTGI methodology, safeguarding, and youth guidance.' },
             { icon: Users, title: 'Small groups', body: 'Students are divided into groups of 25, allowing real conversation, trust, and personal follow-up.' },
             { icon: BookOpen, title: '12 modules over 6 months', body: 'One 90-minute session per week, each building on the last, culminating in community contribution.' },
           ].map((item) => {
@@ -623,9 +613,9 @@ export default function Programs() {
       <section className="bg-emerald-500 text-white py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Handshake className="w-12 h-12 mx-auto mb-4" />
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Bring YTGP to your school</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Bring YTGI to your school</h2>
           <p className="text-lg text-emerald-50 mb-8 max-w-2xl mx-auto">
-            If you lead a school or youth organization, we'd love to explore whether YTGP
+            If you lead a school or youth organization, we'd love to explore whether YTGI
             can serve your students.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -634,7 +624,7 @@ export default function Programs() {
               <ArrowRight className="w-5 h-5" />
             </Link>
             <Link to="/contact" className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-emerald-600 transition">
-              Contact YTGP
+              Contact YTGI
             </Link>
           </div>
         </div>

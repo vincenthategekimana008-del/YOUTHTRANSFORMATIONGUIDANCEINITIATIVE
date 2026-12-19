@@ -13,7 +13,7 @@ export default function Login() {
 
   const handleSocial = (provider) => {
     setSocialNotice(
-      `${provider} sign-in is not yet configured. Please use email and password, or contact the YTGP administrator to enable ${provider} OAuth.`
+      `${provider} sign-in is not yet configured. Please use email and password, or contact the YTGI administrator to enable ${provider} OAuth.`
     );
     setTimeout(() => setSocialNotice(''), 6000);
   };
@@ -46,8 +46,8 @@ export default function Login() {
         return;
       }
 
-      localStorage.setItem('ytgp_access_token', data.accessToken);
-      localStorage.setItem('ytgp_user', JSON.stringify(data.user));
+      localStorage.setItem('YTGI_access_token', data.accessToken);
+      localStorage.setItem('YTGI_user', JSON.stringify(data.user));
 
       const roles = data.user?.roles || [];
       if (
@@ -91,7 +91,7 @@ export default function Login() {
             Y
           </div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Welcome back</h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">Sign in to your YTGP account</p>
+          <p className="text-gray-600 dark:text-gray-400 mt-2">Sign in to your YTGI account</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-8 border border-gray-100 dark:border-slate-700">
@@ -217,7 +217,7 @@ export default function Login() {
             <button
               type="button"
               disabled
-              title="Instagram is not an authentication provider for consumer apps. Follow YTGP on Instagram instead."
+              title="Instagram is not an authentication provider for consumer apps. Follow YTGI on Instagram instead."
               className="w-full flex items-center justify-center gap-3 bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-gray-500 py-2.5 rounded-lg font-medium cursor-not-allowed border border-gray-200 dark:border-slate-700"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

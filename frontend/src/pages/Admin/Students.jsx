@@ -30,7 +30,7 @@ export default function AdminStudents() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -214,7 +214,7 @@ export default function AdminStudents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ytgp-students-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `YTGI-students-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -223,7 +223,7 @@ export default function AdminStudents() {
     <AdminLayout>
       <WorkspaceHeader
         title="Students"
-        description="Manage all students enrolled in YTGP programs"
+        description="Manage all students enrolled in YTGI programs"
         breadcrumb={[{ label: 'Admin', href: '/admin' }, { label: 'Students' }]}
         stats={stats}
         actions={
@@ -290,7 +290,7 @@ export default function AdminStudents() {
               description={
                 search
                   ? 'Try adjusting your search or filters.'
-                  : 'Add your first student to begin managing YTGP participants.'
+                  : 'Add your first student to begin managing YTGI participants.'
               }
               action={
                 <button

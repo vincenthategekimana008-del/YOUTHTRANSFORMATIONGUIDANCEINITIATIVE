@@ -4,6 +4,7 @@ import {
   ArrowRight, MapPin, Calendar, Users, Target,
   FolderKanban, Loader2, AlertCircle, Heart
 } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const STATUS_FILTERS = ['ALL', 'ACTIVE', 'COMPLETED', 'PLANNED', 'ARCHIVED'];
 
@@ -40,39 +41,25 @@ export default function Projects() {
   return (
     <>
       {/* HERO */}
-      <section className="relative bg-gradient-to-br from-sky-600 via-sky-700 to-sky-900 text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_70%_30%,_white,_transparent_60%)]" />
-        <div className="relative max-w-7xl mx-auto px-4 py-20 md:py-28">
-          <div className="max-w-3xl">
-            <div className="text-xs font-bold text-sky-200 tracking-widest mb-3 uppercase">
-              Our Projects
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              Turning Transformation<br className="hidden md:inline" /> into Action
-            </h1>
-            <p className="text-lg text-sky-50 mb-8">
-              YTGP projects bring our transformation model into real schools with real
-              students. Each project is structured, documented, and designed to create
-              measurable personal growth and community impact.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a
-                href="#projects-grid"
-                className="inline-flex items-center gap-2 bg-white text-sky-700 px-6 py-3 rounded-lg font-semibold hover:bg-sky-50 transition"
-              >
-                Explore Projects
-                <ArrowRight className="w-5 h-5" />
-              </a>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-sky-700 transition"
-              >
-                Partner With Us
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Our Projects"
+        title="Turning Transformation"
+        titleAccent="into Action"
+        description="YTGI projects bring our transformation model into real schools with real students. Each project is structured, documented, and designed to create measurable personal growth and community impact."
+        backgroundImage="https://images.unsplash.com/photo-1497486751825-1233686d5d80?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-sky-900/80 via-sky-800/75 to-slate-900/80"
+        actions={[
+          { label: 'Explore Projects', href: '#projects-grid', trailingIcon: ArrowRight },
+          { label: 'Partner With Us', to: '/contact', variant: 'secondary' },
+        ]}
+        rightImage="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="Students engaged in a school project"
+        rightBadge="Real impact"
+        rightTitle="See transformation in action"
+        rightDescription="Explore active and completed projects making a difference in schools across Rwanda."
+        rightCtaLabel="View projects"
+        rightCtaHref="#projects-grid"
+      />
 
       {/* STATS */}
       <section className="max-w-7xl mx-auto px-4 -mt-12 relative z-10">
@@ -141,7 +128,7 @@ export default function Projects() {
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <Link to="/contact" className="inline-flex items-center gap-2 bg-sky-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-sky-600 transition">
-                Contact YTGP
+                Contact YTGI
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <button
@@ -276,7 +263,7 @@ export default function Projects() {
               <ArrowRight className="w-5 h-5" />
             </Link>
             <Link to="/donate" className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-emerald-600 transition">
-              Support YTGP
+              Support YTGI
             </Link>
           </div>
         </div>

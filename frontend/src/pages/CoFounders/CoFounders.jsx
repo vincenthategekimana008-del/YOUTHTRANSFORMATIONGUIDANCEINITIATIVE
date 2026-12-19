@@ -37,7 +37,7 @@ export default function CoFounders() {
               Our People
             </div>
             <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
-              The co-founders behind YTGP
+              The co-founders behind YTGI
             </h1>
             <p className="text-lg text-amber-50">
               Meet the people who dedicated their time and vision to build the Youth

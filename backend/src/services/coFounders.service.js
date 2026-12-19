@@ -59,52 +59,47 @@ function sanitize(data) {
 // ─────────────────────────────────────────────────────────────
 
 export async function listPublic({ search } = {}) {
-  const where = { status: 'PUBLISHED', visibility: 'PUBLIC' };
-  if (search) {
-    where.OR = [
-      { full_name: { contains: search, mode: 'insensitive' } },
-      { display_name: { contains: search, mode: 'insensitive' } },
-      { professional_headline: { contains: search, mode: 'insensitive' } },
-    ];
+  // Use raw SQL for resilience (avoids Prisma client delegate mismatch on this model).
+  const q = search ? `%${String(search).trim()}%` : null;
+  const rows = await prisma.$queryRawUnsafe(
+    `SELECT id::text, slug, full_name, display_name, profile_photo, current_position, professional_headline, short_bio, expertise, is_featured
+     FROM co_founders
+     WHERE status = 'PUBLISHED' AND visibility = 'PUBLIC'
+       AND ($1::text IS NULL OR full_name ILIKE $1 OR COALESCE(display_name,'') ILIKE $1 OR COALESCE(professional_headline,'') ILIKE $1)
+     ORDER BY is_featured DESC, display_order ASC, created_at ASC`,
+    q
+  );
+  const ids = rows.map((r) => r.id);
+  let links = [];
+  if (ids.length) {
+    links = await prisma.$queryRawUnsafe(
+      `SELECT id::text, co_founder_id::text as co_founder_id, platform, profile_url, label
+       FROM co_founder_social_links
+       WHERE co_founder_id = ANY($1::uuid[]) AND is_active = true AND is_public = true
+       ORDER BY display_order ASC`,
+      ids
+    );
   }
-  return prisma.co_founders.findMany({
-    where,
-    orderBy: [{ is_featured: 'desc' }, { display_order: 'asc' }, { created_at: 'asc' }],
-    select: {
-      id: true,
-      slug: true,
-      full_name: true,
-      display_name: true,
-      profile_photo: true,
-      current_position: true,
-      professional_headline: true,
-      short_bio: true,
-      expertise: true,
-      is_featured: true,
-      social_links: {
-        where: { is_active: true, is_public: true },
-        orderBy: { display_order: 'asc' },
-        select: { id: true, platform: true, profile_url: true, label: true },
-      },
-    },
-  });
+  return rows.map((r) => ({ ...r, social_links: links.filter((l) => l.co_founder_id === r.id).map(({ co_founder_id, ...rest }) => rest) }));
 }
 
 export async function getPublicBySlug(slug) {
-  return prisma.co_founders.findFirst({
-    where: { slug, status: 'PUBLISHED', visibility: 'PUBLIC' },
-    include: {
-      education: { orderBy: { display_order: 'asc' } },
-      experience: { orderBy: { display_order: 'asc' } },
-      skills: { orderBy: { display_order: 'asc' } },
-      achievements: { orderBy: { display_order: 'asc' } },
-      gallery: { orderBy: { display_order: 'asc' } },
-      social_links: {
-        where: { is_active: true, is_public: true },
-        orderBy: { display_order: 'asc' },
-      },
-    },
-  });
+  const rows = await prisma.$queryRawUnsafe(
+    `SELECT * FROM co_founders WHERE slug = $1 AND status='PUBLISHED' AND visibility='PUBLIC' LIMIT 1`,
+    slug
+  );
+  const row = rows[0];
+  if (!row) return null;
+  const id = row.id;
+  const [education, experience, skills, achievements, gallery, social_links] = await Promise.all([
+    prisma.$queryRawUnsafe(`SELECT * FROM co_founder_education WHERE co_founder_id=$1::uuid ORDER BY display_order ASC`, id),
+    prisma.$queryRawUnsafe(`SELECT * FROM co_founder_experience WHERE co_founder_id=$1::uuid ORDER BY display_order ASC`, id),
+    prisma.$queryRawUnsafe(`SELECT * FROM co_founder_skills WHERE co_founder_id=$1::uuid ORDER BY display_order ASC`, id),
+    prisma.$queryRawUnsafe(`SELECT * FROM co_founder_achievements WHERE co_founder_id=$1::uuid ORDER BY display_order ASC`, id),
+    prisma.$queryRawUnsafe(`SELECT * FROM co_founder_gallery WHERE co_founder_id=$1::uuid ORDER BY display_order ASC`, id),
+    prisma.$queryRawUnsafe(`SELECT * FROM co_founder_social_links WHERE co_founder_id=$1::uuid AND is_active=true AND is_public=true ORDER BY display_order ASC`, id),
+  ]);
+  return { ...row, education, experience, skills, achievements, gallery, social_links };
 }
 
 // ─────────────────────────────────────────────────────────────

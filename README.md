@@ -1,4 +1,4 @@
-# Youth Transformation and Guidance Program (YTGP)
+# Youth Transformation Guidance Initiatives (YTGI)
 
 A structured personal transformation and development journey for secondary-school students in Rwanda.
 

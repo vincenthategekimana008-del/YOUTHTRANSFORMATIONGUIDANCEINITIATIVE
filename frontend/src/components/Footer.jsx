@@ -101,7 +101,7 @@ export default function Footer() {
                 Y
               </div>
               <div>
-                <div className="font-bold text-white text-sm">YTGP</div>
+                <div className="font-bold text-white text-sm">YTGI</div>
                 <div className="text-xs text-slate-400">Youth Transformation</div>
               </div>
             </Link>
@@ -115,7 +115,7 @@ export default function Footer() {
 
             <div>
               <div className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">
-                Follow YTGP
+                Follow YTGI
               </div>
               {linksError ? (
                 <p className="text-xs text-slate-500">Social links unavailable right now.</p>
@@ -184,7 +184,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/donate" className="text-slate-400 hover:text-sky-400 transition-colors">
-                  Donate to YTGP
+                  Donate to YTGI
                 </Link>
               </li>
               <li>
@@ -247,7 +247,7 @@ export default function Footer() {
               Newsletter
             </h3>
             <p className="text-xs text-slate-400 mb-3">
-              Get YTGP updates in your inbox. No spam.
+              Get YTGI updates in your inbox. No spam.
             </p>
             <form onSubmit={subscribe} className="space-y-2">
               <input
@@ -293,7 +293,7 @@ export default function Footer() {
       <div className="border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-3">
           <p className="text-xs text-slate-500 text-center md:text-left">
-            © {YEAR} Youth Transformation and Guidance Program. All rights reserved.
+            © {YEAR} Youth Transformation and Guidance Initiatives. All rights reserved.
           </p>
           <button
             onClick={scrollTop}

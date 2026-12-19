@@ -195,7 +195,7 @@ app.use((err, _req, res, _next) => {
 // START
 // ─────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
-  console.log('YTGP backend listening on http://localhost:' + PORT + '/api/v1');
+  console.log('YTGI backend listening on http://localhost:' + PORT + '/api/v1');
 });
 
 process.on('SIGINT', async () => {

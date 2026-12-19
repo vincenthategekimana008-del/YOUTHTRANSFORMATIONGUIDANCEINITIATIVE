@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { ArrowRight, Compass, Lightbulb, RefreshCw, Award, Users, Heart } from 'lucide-react';
+import { ArrowRight, Compass, Lightbulb, RefreshCw, Award, Users, Heart, Calendar, MapPin, BookOpen, FolderKanban, Newspaper, Clock } from 'lucide-react';
 
 const HERO_IMAGES = [
   'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=80&auto=format&fit=crop',
@@ -19,9 +19,23 @@ const STAGE_KEYS = [
   { n: 5, key: 'stage5', icon: Users },
 ];
 
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 export default function Home() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.language || 'en').slice(0, 2);
   const [rightIndex, setRightIndex] = useState(0);
+  const [news, setNews] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [resources, setResources] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [coFounders, setCoFounders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -29,6 +43,36 @@ export default function Home() {
     }, 4000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    setLoading(true);
+    setLoadError('');
+    Promise.allSettled([
+      fetch(`${base}/news?lang=${lang}`).then((r) => r.json()),
+      fetch(`${base}/events?scope=upcoming&limit=3`).then((r) => r.json()),
+      fetch(`${base}/resources?limit=3`).then((r) => r.json()),
+      fetch(`${base}/projects`).then((r) => r.json()),
+      fetch(`${base}/co-founders`).then((r) => r.json()),
+    ]).then((results) => {
+      if (!active) return;
+      const [newsR, eventsR, resourcesR, projectsR, coR] = results;
+      const newsItems = newsR.status === 'fulfilled' && Array.isArray(newsR.value) ? newsR.value : [];
+      const eventItems = eventsR.status === 'fulfilled' && Array.isArray(eventsR.value?.items) ? eventsR.value.items : [];
+      const resourceItems = resourcesR.status === 'fulfilled' && Array.isArray(resourcesR.value?.items) ? resourcesR.value.items : [];
+      const projectItems = projectsR.status === 'fulfilled' && Array.isArray(projectsR.value) ? projectsR.value : [];
+      const coItems = coR.status === 'fulfilled' && Array.isArray(coR.value) ? coR.value : [];
+      setNews(newsItems.slice(0, 3));
+      setEvents(eventItems.slice(0, 3));
+      setResources(resourceItems.slice(0, 3));
+      setProjects(projectItems.slice(0, 3));
+      setCoFounders(coItems.slice(0, 3));
+      const anyOk = [newsR, eventsR, resourcesR, projectsR, coR].some((r) => r.status === 'fulfilled');
+      if (!anyOk) setLoadError('Unable to load latest content right now.');
+    }).finally(() => active && setLoading(false));
+    return () => { active = false; };
+  }, [lang]);
 
   return (
     <>
@@ -271,18 +315,34 @@ export default function Home() {
 
       {/* PROJECTS */}
       <section className="max-w-7xl mx-auto px-4 py-20">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
-            {t('projects.heading')}
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">{t('projects.subtitle')}</p>
-        </div>
-        <div className="text-center">
+        <div className="flex items-end justify-between gap-4 mb-8 flex-wrap">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">{t('projects.heading')}</h2>
+            <p className="text-gray-600 dark:text-gray-400 max-w-2xl">{t('projects.subtitle')}</p>
+          </div>
           <Link to="/projects" className="inline-flex items-center gap-2 text-sky-600 font-semibold hover:gap-3 transition-all">
-            {t('projects.cta')}
-            <ArrowRight className="w-5 h-5" />
+            {t('projects.cta')} <ArrowRight className="w-5 h-5" />
           </Link>
         </div>
+        {loading ? (
+          <div className="grid md:grid-cols-3 gap-4">{[1,2,3].map((i)=><div key={i} className="h-44 rounded-xl bg-gray-100 dark:bg-slate-800 animate-pulse" />)}</div>
+        ) : projects.length === 0 ? (
+          <div className="text-center text-gray-500 dark:text-gray-400 py-10 bg-gray-50 dark:bg-slate-800/40 rounded-xl">No published projects yet.</div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-6">
+            {projects.map((p) => (
+              <Link key={p.id} to="/projects" className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden hover:shadow-md transition block">
+                {p.cover_image ? <img src={p.cover_image} alt={p.title_en} className="w-full h-40 object-cover" loading="lazy" /> : <div className="w-full h-40 bg-gradient-to-br from-sky-500 to-sky-700 flex items-center justify-center"><FolderKanban className="w-10 h-10 text-white/60" /></div>}
+                <div className="p-5">
+                  <div className="text-xs font-bold text-sky-600 mb-2">{p.status || 'PROJECT'}</div>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-2 line-clamp-2">{p.title_en}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">{p.summary_en || 'Project details coming soon.'}</p>
+                  {p.location && <div className="mt-3 text-xs text-gray-500 flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{p.location}</div>}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* PARTNERS */}
@@ -301,19 +361,126 @@ export default function Home() {
 
       {/* NEWS */}
       <section className="max-w-7xl mx-auto px-4 py-20">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
-            {t('news.heading')}
-          </h2>
-        </div>
-        <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-          {t('news.empty')}
-        </div>
-        <div className="text-center mt-4">
+        <div className="flex items-end justify-between gap-4 mb-8 flex-wrap">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">{t('news.heading')}</h2>
+            <p className="text-gray-600 dark:text-gray-400">Latest published stories and announcements from YTGI.</p>
+          </div>
           <Link to="/news" className="inline-flex items-center gap-2 text-sky-600 font-semibold hover:gap-3 transition-all">
-            {t('news.cta')}
-            <ArrowRight className="w-5 h-5" />
+            {t('news.cta')} <ArrowRight className="w-5 h-5" />
           </Link>
+        </div>
+        {loading ? (
+          <div className="grid md:grid-cols-3 gap-4">{[1,2,3].map((i)=><div key={i} className="h-44 rounded-xl bg-gray-100 dark:bg-slate-800 animate-pulse" />)}</div>
+        ) : news.length === 0 ? (
+          <div className="text-center text-gray-500 dark:text-gray-400 py-10 bg-gray-50 dark:bg-slate-800/40 rounded-xl">{t('news.empty')}</div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-6">
+            {news.map((a) => (
+              <Link key={a.id} to={`/news/${a.slug}`} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden hover:shadow-md transition block">
+                {a.cover_image ? <img src={a.cover_image} alt={a.title_en} className="w-full h-40 object-cover" loading="lazy" /> : <div className="w-full h-40 bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center"><Newspaper className="w-10 h-10 text-white/60" /></div>}
+                <div className="p-5">
+                  <div className="flex items-center gap-2 text-xs text-sky-600 font-semibold mb-2"><span>{a.category || 'NEWS'}</span>{a.published_at && <span className="text-gray-400 font-normal">• {fmtDate(a.published_at)}</span>}</div>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-2 line-clamp-2">{a.title_en}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-3">{a.excerpt_en || 'Read the full story.'}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* UPCOMING EVENTS */}
+      <section className="bg-gray-50 dark:bg-slate-800/50 py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex items-end justify-between gap-4 mb-8 flex-wrap">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">Upcoming Events</h2>
+              <p className="text-gray-600 dark:text-gray-400">Published events from the YTGI calendar.</p>
+            </div>
+            <Link to="/events" className="inline-flex items-center gap-2 text-sky-600 font-semibold hover:gap-3 transition-all">View all events <ArrowRight className="w-5 h-5" /></Link>
+          </div>
+          {loading ? (
+            <div className="grid md:grid-cols-3 gap-4">{[1,2,3].map((i)=><div key={i} className="h-40 rounded-xl bg-gray-100 dark:bg-slate-800 animate-pulse" />)}</div>
+          ) : events.length === 0 ? (
+            <div className="text-center text-gray-500 dark:text-gray-400 py-10 bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700">No upcoming events published yet.</div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-6">
+              {events.map((e) => (
+                <Link key={e.id} to={`/events/${e.slug}`} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700 p-5 hover:shadow-md transition block">
+                  <div className="text-xs font-bold text-emerald-600 mb-2">{e.category || 'EVENT'}</div>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-3 line-clamp-2">{e.title_en}</h3>
+                  <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                    <div className="flex items-center gap-2"><Calendar className="w-4 h-4 text-sky-500" /><span>{fmtDate(e.starts_at)}{e.starts_at ? ` · ${new Date(e.starts_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}` : ''}</span></div>
+                    {e.location && <div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-sky-500" /><span className="line-clamp-1">{e.location}</span></div>}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* FEATURED RESOURCES */}
+      <section className="max-w-7xl mx-auto px-4 py-20">
+        <div className="flex items-end justify-between gap-4 mb-8 flex-wrap">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">Featured Resources</h2>
+            <p className="text-gray-600 dark:text-gray-400">Published learning resources and materials.</p>
+          </div>
+          <Link to="/resources" className="inline-flex items-center gap-2 text-sky-600 font-semibold hover:gap-3 transition-all">View all resources <ArrowRight className="w-5 h-5" /></Link>
+        </div>
+        {loading ? (
+          <div className="grid md:grid-cols-3 gap-4">{[1,2,3].map((i)=><div key={i} className="h-40 rounded-xl bg-gray-100 dark:bg-slate-800 animate-pulse" />)}</div>
+        ) : resources.length === 0 ? (
+          <div className="text-center text-gray-500 dark:text-gray-400 py-10 bg-gray-50 dark:bg-slate-800/40 rounded-xl">No published resources yet.</div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-6">
+            {resources.map((r) => (
+              <Link key={r.id} to={`/resources/${r.slug}`} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden hover:shadow-md transition block">
+                {r.cover_image ? <img src={r.cover_image} alt={r.title_en} className="w-full h-40 object-cover" loading="lazy" /> : <div className="w-full h-40 bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center"><BookOpen className="w-10 h-10 text-white/60" /></div>}
+                <div className="p-5">
+                  <div className="text-xs font-bold text-emerald-600 mb-2">{(r.category || 'RESOURCE').replace(/_/g,' ')}</div>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-2 line-clamp-2">{r.title_en}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">{r.description_en || 'Open resource details.'}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* CO-FOUNDERS */}
+      <section className="bg-gray-50 dark:bg-slate-800/50 py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex items-end justify-between gap-4 mb-8 flex-wrap">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">Co-Founders</h2>
+              <p className="text-gray-600 dark:text-gray-400">The people behind Youth Transformation Global Pathways.</p>
+            </div>
+            <Link to="/co-founders" className="inline-flex items-center gap-2 text-sky-600 font-semibold hover:gap-3 transition-all">View all co-founders <ArrowRight className="w-5 h-5" /></Link>
+          </div>
+          {loading ? (
+            <div className="grid md:grid-cols-3 gap-4">{[1,2,3].map((i)=><div key={i} className="h-48 rounded-xl bg-gray-100 dark:bg-slate-800 animate-pulse" />)}</div>
+          ) : coFounders.length === 0 ? (
+            <div className="text-center text-gray-500 dark:text-gray-400 py-10 bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700">No co-founder profiles published yet.</div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-6">
+              {coFounders.map((c) => (
+                <Link key={c.id} to={`/co-founders/${c.slug}`} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700 p-5 hover:shadow-md transition block">
+                  <div className="flex items-center gap-4">
+                    {c.profile_photo ? <img src={c.profile_photo} alt={c.full_name} className="w-16 h-16 rounded-full object-cover border border-gray-200 dark:border-slate-700" loading="lazy" /> : <div className="w-16 h-16 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-lg">{(c.full_name||'C').slice(0,1)}</div>}
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-gray-900 dark:text-white truncate">{c.display_name || c.full_name}</h3>
+                      <p className="text-sm text-sky-600 line-clamp-2">{c.professional_title || c.role_in_founding || 'Co-Founder'}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-4 line-clamp-3">{c.short_bio || c.professional_headline || 'View profile details.'}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+          {loadError && <p className="mt-4 text-sm text-amber-700 dark:text-amber-400">{loadError}</p>}
         </div>
       </section>
 

@@ -20,19 +20,19 @@
     "headline4": "Construire l'avenir.",
     "subtitle": "Autonomiser les jeunes au Rwanda pour qu'ils découvrent leur potentiel, surmontent les défis et contribuent positivement à leurs communautés.",
     "ctaPrimary": "Découvrir nos programmes",
-    "ctaSecondary": "En savoir plus sur YTGP",
+    "ctaSecondary": "En savoir plus sur YTGI",
     "ctaDonate": "Faire un don"
   },
   "intro": {
     "heading": "Construire un avenir grâce à la transformation personnelle",
-    "body": "YTGP est une initiative structurée de transformation personnelle et de développement axée sur les élèves du secondaire.",
+    "body": "YTGI est une initiative structurée de transformation personnelle et de développement axée sur les élèves du secondaire.",
     "cta": "Découvrir qui nous sommes"
   },
   "philosophy": {
     "heading": "Notre philosophie",
     "quote": "Les défis auxquels les jeunes sont confrontés ne doivent pas déterminer ce qu'ils deviennent. Ce qui compte, c'est la façon dont ils comprennent ces défis, y répondent et assument la responsabilité de façonner leur avenir.",
     "p1Title": "Structuré, pas motivationnel",
-    "p1Body": "YTGP est un parcours complet de transformation personnelle, et non un simple événement de motivation.",
+    "p1Body": "YTGI est un parcours complet de transformation personnelle, et non un simple événement de motivation.",
     "p2Title": "L'identité d'abord",
     "p2Body": "Nous aidons les élèves à découvrir qui ils sont avant de leur demander de changer de comportement.",
     "p3Title": "Responsabilité",
@@ -77,14 +77,14 @@
   "donate": {
     "heading": "Investir dans l'avenir d'un jeune",
     "subtitle": "Votre soutien rend la transformation possible.",
-    "cta": "Faire un don à YTGP"
+    "cta": "Faire un don à YTGI"
   },
   "contactCTA": {
     "heading": "Faites partie de la transformation",
     "text": "Rejoignez-nous pour autonomiser les jeunes afin qu'ils découvrent leur potentiel, assument la responsabilité de leur avenir et contribuent positivement à la société.",
     "ctaContact": "Contactez-nous",
     "ctaPartner": "Devenir partenaire",
-    "ctaSupport": "Soutenir YTGP"
+    "ctaSupport": "Soutenir YTGI"
   },
   "footer": {
     "tagline": "Un parcours structuré de transformation personnelle et de développement pour les élèves du secondaire.",
@@ -97,11 +97,11 @@
     "faq": "Questions fréquentes",
     "accessibility": "Accessibilité",
     "contact": "Contact",
-    "followUs": "Suivre YTGP",
+    "followUs": "Suivre YTGI",
     "socialEmpty": "Nos pages de médias sociaux sont en cours de configuration. Revenez bientôt.",
     "socialError": "Liens sociaux indisponibles pour le moment.",
     "address": "Kigali, Rwanda",
-    "copyright": "Youth Transformation and Guidance Program. Tous droits réservés."
+    "copyright": "Youth Transformation and Guidance Initiatives. Tous droits réservés."
   },
   "language": {
     "label": "Langue",

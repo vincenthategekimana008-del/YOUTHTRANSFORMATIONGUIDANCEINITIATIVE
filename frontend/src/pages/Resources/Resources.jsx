@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, FileText, Video, Search, ArrowRight, Star } from 'lucide-react';
+import { BookOpen, FileText, Search, ArrowRight, Star } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const CATEGORIES = [
   { key: 'ALL', label: 'All Resources' },
@@ -35,19 +36,24 @@ export default function Resources() {
 
   return (
     <>
-      <section className="bg-gradient-to-br from-sky-600 via-sky-700 to-sky-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-20 md:py-24">
-          <div className="max-w-3xl">
-            <div className="text-xs font-bold text-sky-200 tracking-widest mb-3 uppercase">Resources</div>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
-              Learning materials and educational resources
-            </h1>
-            <p className="text-lg text-sky-50">
-              Freely accessible resources for students, mentors, and partners.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Resources"
+        title="Learning materials and educational resources"
+        description="Freely accessible resources for students, mentors, and partners to support personal growth and guided transformation."
+        backgroundImage="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-amber-900/70 via-sky-900/75 to-slate-900/80"
+        actions={[
+          { label: 'Browse Resources', href: '#resources-list', trailingIcon: ArrowRight },
+          { label: 'Contact Us', to: '/contact', variant: 'secondary' },
+        ]}
+        rightImage="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="Books and learning materials"
+        rightBadge="Learn & grow"
+        rightTitle="Tools for every step of the journey"
+        rightDescription="Find guides, documents, and materials you can use right away."
+        rightCtaLabel="Browse resources"
+        rightCtaHref="#resources-list"
+      />
 
       <section className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
@@ -67,7 +73,7 @@ export default function Resources() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 pb-20">
+      <section id="resources-list" className="max-w-7xl mx-auto px-4 pb-20">
         {loading ? (
           <div className="text-center py-16 text-slate-500">Loading...</div>
         ) : resources.length === 0 ? (

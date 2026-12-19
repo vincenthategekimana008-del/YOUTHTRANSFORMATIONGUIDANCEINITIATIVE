@@ -1,12 +1,13 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, CheckCircle, AlertCircle, Handshake, Heart,
-  Building2, Users, GraduationCap, Globe, Send
+  Building2, Users, GraduationCap, Send
 } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const PARTNERSHIP_TYPES = [
-  { value: 'school_host', label: 'Host a YTGP program at our school' },
+  { value: 'school_host', label: 'Host a YTGI program at our school' },
   { value: 'mentor_training', label: 'Provide mentor training' },
   { value: 'professional_referral', label: 'Receive student referrals (counselling, medical, legal)' },
   { value: 'funding', label: 'Fund a program or activity' },
@@ -102,11 +103,11 @@ export default function BecomePartner() {
             </h1>
             <p className="text-lg text-sky-50 mb-4">
               Whether you're a school, institution, foundation, business, or individual
-              professional — there's a way to partner with YTGP that fits what you can offer.
+              professional â€” there's a way to partner with YTGI that fits what you can offer.
             </p>
             <p className="text-lg text-sky-50">
               Fill in this short form and our partnerships team will get back to you within
-              3–5 business days.
+              3â€“5 business days.
             </p>
           </div>
         </div>
@@ -318,8 +319,8 @@ export default function BecomePartner() {
             </button>
 
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              By submitting, you agree that YTGP may contact you about your application.
-              We take privacy seriously — see our privacy policy.
+              By submitting, you agree that YTGI may contact you about your application.
+              We take privacy seriously â€” see our privacy policy.
             </p>
           </form>
         </div>
@@ -332,7 +333,7 @@ export default function BecomePartner() {
             Not ready for a formal partnership?
           </h2>
           <p className="text-gray-600 dark:text-gray-400 mb-8">
-            There are other ways to support YTGP's work.
+            There are other ways to support YTGI's work.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             <Link to="/contact" className="inline-flex items-center gap-2 bg-sky-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-sky-600 transition">

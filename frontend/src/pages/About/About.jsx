@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Target, Eye, Heart, Compass, Users, Shield, BookOpen, Award } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const VALUES = [
   { icon: Shield, title: 'Responsibility', body: 'We help students take ownership of their choices, actions, and future.' },
@@ -19,7 +20,7 @@ const APPROACH = [
   {
     n: '02',
     title: 'Structured, Not Motivational',
-    body: 'YTGP is a complete personal transformation journey built on modules, sessions, mentorship, and reflection.'
+    body: 'YTGI is a complete personal transformation journey built on modules, sessions, mentorship, and reflection.'
   },
   {
     n: '03',
@@ -45,42 +46,25 @@ export default function About() {
   return (
     <>
       {/* HERO */}
-      <section className="bg-gradient-to-br from-sky-600 to-sky-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-20 md:py-28">
-          <div className="max-w-3xl">
-            <div className="text-xs font-bold text-sky-200 tracking-widest mb-3 uppercase">
-              Get to know YTGP
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              About Youth Transformation<br className="hidden md:inline" /> and Guidance Program
-            </h1>
-            <p className="text-lg text-sky-50 mb-6">
-              Every young person has potential. However, discovering that potential,
-              understanding personal challenges, developing responsible behaviour, and
-              building a meaningful future requires more than inspiration. It requires
-              guidance, understanding, commitment, and a structured process of personal growth.
-            </p>
-            <p className="text-lg text-sky-50 mb-8">
-              The Youth Transformation and Guidance Program (YTGP) exists to support that
-              process, helping young people discover who they are, understand what shapes
-              their decisions, transform their behaviour, develop their capabilities, and
-              contribute positively to society.
-            </p>
-            <p className="text-sm italic text-sky-200 mb-8 border-l-2 border-sky-300 pl-4">
-              Transform the Mindset. Empower the Person. Change the Behaviour. Build the Future.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a href="#approach" className="inline-flex items-center gap-2 bg-white text-sky-700 px-6 py-3 rounded-lg font-semibold hover:bg-sky-50 transition">
-                Discover Our Approach
-                <ArrowRight className="w-5 h-5" />
-              </a>
-              <Link to="/journey" className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-sky-700 transition">
-                Explore Our Transformation Journey
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Get to know YTGI"
+        title="About Youth Transformation"
+        titleAccent="and Guidance Program"
+        description="YTGI supports young people to discover who they are, understand what shapes their decisions, transform behaviour, and build a meaningful future through a structured process of personal growth."
+        backgroundImage="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-sky-900/80 via-sky-800/75 to-slate-900/80"
+        actions={[
+          { label: 'Discover Our Approach', href: '#approach', trailingIcon: ArrowRight },
+          { label: 'Explore Our Transformation Journey', to: '/journey', variant: 'secondary' },
+        ]}
+        rightImage="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="Young people learning and collaborating"
+        rightBadge="Who we are"
+        rightTitle="Guidance that turns potential into purpose"
+        rightDescription="See the values and approach behind YTGI's structured youth transformation journey."
+        rightCtaLabel="See our approach"
+        rightCtaHref="#approach"
+      />
 
       {/* WHO WE ARE */}
       <section className="max-w-7xl mx-auto px-4 py-20">
@@ -93,18 +77,18 @@ export default function About() {
               A structured journey towards personal growth, responsible behaviour, and a better future.
             </h2>
             <p className="text-gray-600 dark:text-gray-400 mb-4">
-              The Youth Transformation and Guidance Program (YTGP) is a youth-development
+              The Youth Transformation and Guidance Initiatives (YTGI) is a youth-development
               initiative focused on supporting secondary-school students through a structured
               personal transformation and development journey.
             </p>
             <p className="text-gray-600 dark:text-gray-400 mb-4">
-              YTGP recognizes that adolescence is an important stage in which young people
+              YTGI recognizes that adolescence is an important stage in which young people
               develop their identity, attitudes, values, relationships, decisions, and
               understanding of the future. The experiences and choices made during this
               period can influence the direction of their lives.
             </p>
             <p className="text-gray-600 dark:text-gray-400">
-              Rather than treating young people as problems to be fixed, YTGP treats them
+              Rather than treating young people as problems to be fixed, YTGI treats them
               as persons to be accompanied — with dignity, structure, and guidance.
             </p>
           </div>
@@ -117,7 +101,7 @@ export default function About() {
               What matters is how they understand those challenges, respond to them,
               and take responsibility for shaping their future."
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">— YTGP Philosophy</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">— YTGI Philosophy</p>
           </div>
         </div>
       </section>
@@ -185,7 +169,7 @@ export default function About() {
               Our Approach
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-              How YTGP works
+              How YTGI works
             </h2>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
@@ -244,7 +228,7 @@ export default function About() {
               HATEGEKIMANA Vincent
             </h2>
             <p className="text-gray-600 dark:text-gray-400 mb-4">
-              YTGP was founded on the conviction that young people are not problems to
+              YTGI was founded on the conviction that young people are not problems to
               be solved — they are persons to be accompanied.
             </p>
             <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -277,7 +261,7 @@ export default function About() {
               Become a Partner
             </Link>
             <Link to="/contact" className="inline-flex items-center gap-2 bg-emerald-700 text-white px-6 py-3 rounded-lg font-semibold hover:bg-emerald-800 transition">
-              Support YTGP
+              Support YTGI
             </Link>
           </div>
         </div>

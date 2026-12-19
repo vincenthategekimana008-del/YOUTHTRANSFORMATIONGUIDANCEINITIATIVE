@@ -8,7 +8,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = 'superadmin@ytgp.test';
+  const email = 'superadmin@YTGI.test';
   const existing = await prisma.user.findUnique({ where: { email } });
 
   if (existing) {

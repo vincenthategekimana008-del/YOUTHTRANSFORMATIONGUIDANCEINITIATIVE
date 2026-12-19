@@ -5,18 +5,19 @@ import {
   ArrowRight, BookOpen, School, Users, FolderKanban, Handshake, Heart,
   Clock, MessageSquare
 } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const INQUIRIES = [
   {
     icon: BookOpen,
     title: 'Program Information',
-    body: "Questions about YTGP's transformation programs, learning modules, and approach.",
+    body: "Questions about YTGI's transformation programs, learning modules, and approach.",
     subject: 'Program Information',
   },
   {
     icon: School,
     title: 'School Collaboration',
-    body: 'For schools interested in hosting YTGP programs for their students.',
+    body: 'For schools interested in hosting YTGI programs for their students.',
     subject: 'School Collaboration',
   },
   {
@@ -40,7 +41,7 @@ const INQUIRIES = [
   {
     icon: Heart,
     title: 'Donations & Support',
-    body: 'For individuals and organizations interested in financially supporting YTGP.',
+    body: 'For individuals and organizations interested in financially supporting YTGI.',
     subject: 'Donations and Support',
   },
 ];
@@ -84,43 +85,25 @@ export default function Contact() {
   return (
     <>
       {/* HERO */}
-      <section className="relative bg-gradient-to-br from-sky-600 via-sky-700 to-sky-900 text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_70%_30%,_white,_transparent_60%)]" />
-        <div className="relative max-w-7xl mx-auto px-4 py-20 md:py-28">
-          <div className="max-w-3xl">
-            <div className="text-xs font-bold text-sky-200 tracking-widest mb-3 uppercase">
-              Get in touch with YTGP
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              Let's Connect.<br />Let's Create Change.
-            </h1>
-            <p className="text-lg text-sky-50 mb-4">
-              Every meaningful transformation begins with connection. Whether you are a
-              student, school representative, parent, professional, partner, or supporter,
-              we welcome your questions, ideas, and collaboration.
-            </p>
-            <p className="text-lg text-sky-50 mb-8">
-              Contact the Youth Transformation and Guidance Program to learn more about our
-              programs, discuss opportunities, or explore ways to support young people in Rwanda.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a
-                href="#contact-form"
-                className="inline-flex items-center gap-2 bg-white text-sky-700 px-6 py-3 rounded-lg font-semibold hover:bg-sky-50 transition"
-              >
-                Contact Our Team
-                <ArrowRight className="w-5 h-5" />
-              </a>
-              <Link
-                to="/partners"
-                className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-sky-700 transition"
-              >
-                Become a Partner
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Get in touch with YTGI"
+        title="Let's Connect."
+        titleAccent="Let's Create Change."
+        description="Whether you are a student, school representative, parent, professional, partner, or supporter, we welcome your questions, ideas, and collaboration."
+        backgroundImage="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-sky-900/80 via-sky-800/75 to-slate-900/80"
+        actions={[
+          { label: 'Contact Our Team', href: '#contact-form', trailingIcon: ArrowRight },
+          { label: 'Become a Partner', to: '/partners', variant: 'secondary' },
+        ]}
+        rightImage="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="Team ready to connect and collaborate"
+        rightBadge="We're here to help"
+        rightTitle="Start a conversation that matters"
+        rightDescription="Reach out to ask a question, propose a collaboration, or support youth transformation."
+        rightCtaLabel="Send a message"
+        rightCtaHref="#contact-form"
+      />
 
       {/* HOW CAN WE HELP */}
       <section className="max-w-7xl mx-auto px-4 py-20">
@@ -408,7 +391,7 @@ export default function Contact() {
               className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-emerald-600 transition"
             >
               <Heart className="w-5 h-5" />
-              Support YTGP
+              Support YTGI
             </Link>
           </div>
         </div>

@@ -27,7 +27,7 @@ export default function AdminGroups() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -205,7 +205,7 @@ export default function AdminGroups() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ytgp-groups-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `YTGI-groups-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

@@ -8,7 +8,7 @@ export default function AdminSocialMedia() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -164,7 +164,7 @@ function EditModal({ link, onSave, onClose }) {
             value={form.profile_url}
             onChange={(e) => setForm({ ...form, profile_url: e.target.value })}
             className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
-            placeholder="https://facebook.com/ytgp"
+            placeholder="https://facebook.com/YTGI"
           />
         </div>
         <div>

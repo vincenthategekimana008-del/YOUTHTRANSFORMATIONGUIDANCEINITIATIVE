@@ -58,7 +58,7 @@ router.post('/newsletter/subscribe', async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Thank you for subscribing. You will receive YTGP updates at this email.',
+      message: 'Thank you for subscribing. You will receive YTGI updates at this email.',
     });
   } catch (err) {
     console.error('newsletter_subscribe_error', err);

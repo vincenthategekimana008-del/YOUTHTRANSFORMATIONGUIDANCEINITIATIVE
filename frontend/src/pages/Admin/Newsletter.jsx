@@ -6,7 +6,7 @@ export default function AdminNewsletter() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('active');
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -44,7 +44,7 @@ export default function AdminNewsletter() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ytgp-newsletter-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `YTGI-newsletter-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

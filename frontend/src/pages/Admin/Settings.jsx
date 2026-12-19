@@ -7,10 +7,10 @@ const SECTIONS_CONFIG = [
     key: 'organization',
     label: 'Organization',
     icon: 'building-2',
-    description: 'Basic information about YTGP',
+    description: 'Basic information about YTGI',
     group: 'General',
     fields: [
-      { key: 'org.name', label: 'Organization Name', type: 'text', default: 'Youth Transformation and Guidance Program' },
+      { key: 'org.name', label: 'Organization Name', type: 'text', default: 'Youth Transformation and Guidance Initiatives' },
       { key: 'org.email', label: 'Public Contact Email', type: 'email', default: 'youthtransformationg@gmail.com' },
       { key: 'org.phone', label: 'Public Phone', type: 'tel', default: '+250 788 898 351' },
       { key: 'org.address', label: 'Public Address', type: 'text', default: 'Kigali, Rwanda' },
@@ -187,7 +187,7 @@ export default function AdminSettings() {
   const [customForm, setCustomForm] = useState({ key: '', value: '', type: 'text' });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -263,7 +263,7 @@ export default function AdminSettings() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ytgp-settings-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `YTGI-settings-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -352,7 +352,7 @@ export default function AdminSettings() {
     <AdminLayout>
       <WorkspaceHeader
         title="Settings"
-        description="Configure YTGP application behavior"
+        description="Configure YTGI application behavior"
         breadcrumb={[{ label: 'Admin', href: '/admin' }, { label: 'Settings' }]}
         actions={
           <>

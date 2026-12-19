@@ -7,6 +7,7 @@ import {
   TrendingUp, BookOpen, Mountain, Sparkles, ArrowRight, Check,
   ChevronRight, Quote, Leaf,
 } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const STAGE_META = [
   {
@@ -76,35 +77,25 @@ export default function TransformationJourney() {
   return (
     <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       {/* ── HERO ─────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-950 via-blue-900 to-sky-800 text-white">
-        <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sky-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-blue-400/20 blur-3xl" />
-        <div className="relative max-w-6xl mx-auto px-4 py-20 md:py-28">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/20 px-3 py-1 text-xs font-semibold tracking-wide uppercase mb-6">
-            <Sparkles className="w-4 h-4" /> {t('journeyPage.hero.badge')}
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] max-w-3xl">
-            {t('journeyPage.hero.title')}
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-blue-100">
-            {t('journeyPage.hero.subtitle')}
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <button
-              onClick={scrollToStages}
-              className="inline-flex items-center gap-2 rounded-xl bg-white text-blue-900 px-6 py-3 text-sm font-bold hover:bg-blue-50 transition shadow-lg shadow-blue-950/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              {t('journeyPage.hero.ctaPrimary')} <ArrowRight className="w-4 h-4" />
-            </button>
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/25 px-6 py-3 text-sm font-bold hover:bg-white/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              {t('journeyPage.hero.ctaSecondary')}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={t('journeyPage.hero.badge')}
+        title={t('journeyPage.hero.title')}
+        description={t('journeyPage.hero.subtitle')}
+        backgroundImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-blue-950/80 via-sky-900/75 to-slate-900/80"
+        actions={[
+          { label: t('journeyPage.hero.ctaPrimary'), href: '#five-stages', onClick: (e) => { e.preventDefault(); scrollToStages(); }, trailingIcon: ArrowRight },
+          { label: t('journeyPage.hero.ctaSecondary'), to: '/contact', variant: 'secondary' },
+        ]}
+        rightImage="https://images.unsplash.com/photo-1529390079861-591de354faf5?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="Students walking together on a growth journey"
+        rightBadge="5 Stages"
+        rightTitle="A clear path from self-discovery to contribution"
+        rightDescription="Explore each stage and see how YTGI supports students step by step."
+        rightCtaLabel="Explore the stages"
+        rightCtaHref="#five-stages"
+        onRightCtaClick={(e) => { e?.preventDefault?.(); scrollToStages(); }}
+      />
 
       {/* ── FIVE STAGES ──────────────────────────────────────── */}
       <section id="five-stages" className="max-w-6xl mx-auto px-4 py-16 md:py-24 scroll-mt-20">

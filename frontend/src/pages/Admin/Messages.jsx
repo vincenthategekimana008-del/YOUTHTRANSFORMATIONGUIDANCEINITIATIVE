@@ -6,7 +6,7 @@ export default function AdminMessages() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -116,7 +116,7 @@ export default function AdminMessages() {
 
                   <div className="flex gap-2">
                     <a
-                      href={`mailto:${selected.email}?subject=Re: ${encodeURIComponent(selected.subject || 'YTGP message')}`}
+                      href={`mailto:${selected.email}?subject=Re: ${encodeURIComponent(selected.subject || 'YTGI message')}`}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600"
                     >
                       <i className="lucide lucide-mail !text-[16px]" />

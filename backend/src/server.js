@@ -3,6 +3,7 @@ import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
+import path from 'path';
 import 'dotenv/config';
 
 import coFoundersRoutes from './routes/coFounders.routes.js';
@@ -64,12 +65,13 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // ─────────────────────────────────────────────────────────────
 // HEALTH
 // ─────────────────────────────────────────────────────────────
 app.get('/api/v1/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'ytgp-backend', time: new Date().toISOString() });
+  res.json({ status: 'ok', service: 'YTGI-backend', time: new Date().toISOString() });
 });
 
 app.get('/api/v1/health/db', async (_req, res) => {
@@ -186,6 +188,27 @@ app.use('/api/v1', geographicRoutes);
 app.use('/api/v1', storageRoutes);
 app.use('/api/v1', resourcesRoutes);
 
+// Public branding/settings (safe subset)
+app.get('/api/v1/public/settings', async (_req, res) => {
+  try {
+    const keys = [
+      'branding.logo_url',
+      'branding.slogan',
+      'branding.primary_color',
+      'branding.secondary_color',
+      'org.name',
+      'org.website',
+    ];
+    const rows = await prisma.system_settings.findMany({ where: { key: { in: keys } } });
+    const out = {};
+    for (const row of rows) out[row.key] = row.value;
+    res.set('Cache-Control', 'public, max-age=120');
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ error: 'Internal error', message: err.message });
+  }
+});
+
 // ─────────────────────────────────────────────────────────────
 // ADMIN MODULAR ROUTES
 // ─────────────────────────────────────────────────────────────
@@ -234,7 +257,7 @@ app.use((err, _req, res, _next) => {
 // START
 // ─────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
-  console.log('YTGP backend listening on http://localhost:' + PORT + '/api/v1');
+  console.log('YTGI backend listening on http://localhost:' + PORT + '/api/v1');
 });
 
 process.on('SIGINT', async () => {

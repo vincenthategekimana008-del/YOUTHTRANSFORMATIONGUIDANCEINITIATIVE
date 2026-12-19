@@ -12,7 +12,7 @@ const router = Router();
 router.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'ytgp-backend',
+    service: 'YTGI-backend',
     env: env.NODE_ENV,
     time: new Date().toISOString(),
   });

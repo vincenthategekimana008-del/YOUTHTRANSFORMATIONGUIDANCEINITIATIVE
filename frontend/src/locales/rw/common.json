@@ -21,19 +21,19 @@
     "headline4": "Wubaka ejo hazaza.",
     "subtitle": "Gushoboza urubyiruko mu Rwanda kumenya ubushobozi bwabo, gutsinda ibibazo, no kugira uruhare rwiza mu baturage babo.",
     "ctaPrimary": "Reba gahunda zacu",
-    "ctaSecondary": "Menya YTGP",
+    "ctaSecondary": "Menya YTGI",
     "ctaDonate": "Tanga inkunga"
   },
   "intro": {
     "heading": "Kubaka ejo hazaza binyuze mu guhindura umuntu",
-    "body": "YTGP ni gahunda yubahariwe yo guhindura umuntu n'iterambere ry'umwihariko, yibanda ku banyeshuri bo mu mashuri yisumbuye.",
+    "body": "YTGI ni gahunda yubahariwe yo guhindura umuntu n'iterambere ry'umwihariko, yibanda ku banyeshuri bo mu mashuri yisumbuye.",
     "cta": "Menya uwo turi bo"
   },
   "philosophy": {
     "heading": "Filozofiya yacu",
     "quote": "Ibibazo urubyiruko ruhura na byo ntibigomba kugena uwo baba. Icy'ingenzi ni uko bumva ibyo bibazo, babyitabira, kandi bigira inshingano yo kubaka ejo hazaza habo.",
     "p1Title": "Byubatswe, ntabwo ari imbaraga gusa",
-    "p1Body": "YTGP ni urugendo rwuzuye rwo guhindura umuntu, ntabwo ari igikorwa kimwe cy'intege nke.",
+    "p1Body": "YTGI ni urugendo rwuzuye rwo guhindura umuntu, ntabwo ari igikorwa kimwe cy'intege nke.",
     "p2Title": "Indangagaciro mbere",
     "p2Body": "Dufasha abanyeshuri kumenya uwo ari bo mbere yo kubasaba guhindura imyitwarire.",
     "p3Title": "Inshingano",
@@ -96,14 +96,14 @@
   "donate": {
     "heading": "Shoramari mu ejo hazaza h'umwana",
     "subtitle": "Ubufasha bwawe butuma ihinduka rishoboka.",
-    "cta": "Tanga inkunga kuri YTGP"
+    "cta": "Tanga inkunga kuri YTGI"
   },
   "contactCTA": {
     "heading": "Ba umwe mu bagize ihinduka",
     "text": "Dufatanyije mu gushoboza urubyiruko kumenya ubushobozi bwabo, kwigira inshingano z'ejo hazaza habo, no kugira uruhare rwiza mu baturage.",
     "ctaContact": "Twandikire",
     "ctaPartner": "Ba umufatanyabikorwa",
-    "ctaSupport": "Shyigikira YTGP"
+    "ctaSupport": "Shyigikira YTGI"
   },
   "footer": {
     "tagline": "Urugendo rwuzuye rwo guhindura umuntu n'iterambere ry'umwihariko ku banyeshuri bo mu mashuri yisumbuye.",
@@ -116,7 +116,7 @@
     "faq": "Ibibazo bikunze kubazwa",
     "accessibility": "Kugera ku makuru",
     "contact": "Twandikire",
-    "followUs": "Kurikira YTGP",
+    "followUs": "Kurikira YTGI",
     "socialEmpty": "Imbuga zacu z'imibereho zirimo gutegurwa. Ongera uze.",
     "socialError": "Amahuza y'imibereho ntaboneka ubu.",
     "address": "Kigali, u Rwanda",

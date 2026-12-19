@@ -1,7 +1,8 @@
-import { Link, NavLink } from 'react-router-dom';
-import { Menu, X, LayoutDashboard, Globe, Sun, Moon, Monitor, ChevronDown, Check } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Menu, X, LayoutDashboard, Globe, Sun, Moon, Monitor, ChevronDown, Check, Clock3 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getBrandingSettings, resolveAssetUrl } from '../services/branding';
 
 const LANGUAGES = [
   { code: 'en', short: 'EN', label: 'English' },
@@ -17,49 +18,98 @@ const THEMES = [
 
 export default function Header() {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('ytgp_theme') || 'system');
+  const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('YTGI_theme') || 'system');
+  const [now, setNow] = useState(() => new Date());
 
   const langRef = useRef(null);
   const themeRef = useRef(null);
+  const resourcesRef = useRef(null);
 
-  const user = JSON.parse(localStorage.getItem('ytgp_user') || '{}');
+  const user = JSON.parse(localStorage.getItem('YTGI_user') || '{}');
   const isAdmin = user.roles?.some((r) =>
     ['SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN'].includes(r)
   );
 
+  const resourcesItems = [
+    { to: '/journey', label: t('nav.journey') || 'Improved Transformation Journey' },
+    { to: '/programs', label: t('nav.programs') || 'Programs' },
+    { to: '/projects', label: t('nav.projects') || 'Projects' },
+    { to: '/news', label: t('nav.news') || 'News' },
+    { to: '/events', label: t('nav.events') || 'Events' },
+    { to: '/resources', label: t('nav.resources') || 'Resources' },
+  ];
+
+  const resourcesActive = resourcesItems.some((item) => {
+    const basePath = item.to.split('?')[0];
+    return location.pathname === basePath || location.pathname.startsWith(basePath + '/');
+  });
+
   const NAV = [
     { to: '/', label: t('nav.home') },
+    { to: '/journey', label: t('nav.journey') || 'Improved Transformation Journey' },
     { to: '/about', label: t('nav.about') },
-    { to: '/journey', label: t('nav.journey') },
-    { to: '/programs', label: t('nav.programs') },
-    { to: '/projects', label: t('nav.projects') },
     { to: '/resources', label: t('nav.resources') || 'Resources' },
-    { to: '/co-founders', label: t('nav.coFounders') || 'Co-Founders' },
-    { to: '/news', label: t('nav.news') },
-    { to: '/events', label: t('nav.events') || 'Events' },
     { to: '/partners', label: t('nav.partners') },
     { to: '/contact', label: t('nav.contact') },
   ];
+
+  const dateLocale = { en: 'en-GB', rw: 'rw-RW', fr: 'fr-FR' }[i18n.language] || 'en-GB';
+  const dateText = now.toLocaleDateString(dateLocale, {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+  });
+  const timeText = now.toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' });
+  const shortDateText = now.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' });
 
   useEffect(() => {
     const handle = (e) => {
       if (langRef.current && !langRef.current.contains(e.target)) setLangOpen(false);
       if (themeRef.current && !themeRef.current.contains(e.target)) setThemeOpen(false);
+      if (resourcesRef.current && !resourcesRef.current.contains(e.target)) setResourcesOpen(false);
     };
     document.addEventListener('mousedown', handle);
     return () => document.removeEventListener('mousedown', handle);
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('ytgp_theme', theme);
+    localStorage.setItem('YTGI_theme', theme);
     const isDark =
       theme === 'dark' ||
       (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', isDark);
   }, [theme]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setResourcesOpen(false);
+      setMobileResourcesOpen(false);
+      setOpen(false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setResourcesOpen(false);
+        setMobileResourcesOpen(false);
+        setLangOpen(false);
+        setThemeOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const currentLang = LANGUAGES.find((l) => l.code === i18n.language) || LANGUAGES[0];
   const currentTheme = THEMES.find((t) => t.code === theme) || THEMES[2];
@@ -67,7 +117,7 @@ export default function Header() {
 
   const changeLang = (code) => {
     i18n.changeLanguage(code);
-    localStorage.setItem('ytgp_language', code);
+    localStorage.setItem('YTGI_language', code);
     setLangOpen(false);
   };
 
@@ -79,7 +129,7 @@ export default function Header() {
             Y
           </div>
           <div className="leading-tight hidden sm:block">
-            <div className="font-bold text-sm text-gray-900 dark:text-white">YTGP</div>
+            <div className="font-bold text-sm text-gray-900 dark:text-white">YTGI</div>
             <div className="text-xs text-gray-600 dark:text-gray-400">
               Youth Transformation
             </div>
@@ -87,7 +137,71 @@ export default function Header() {
         </Link>
 
         <nav className="hidden lg:flex items-center gap-2 xl:gap-4 flex-1 justify-center">
-          {NAV.map((n) => (
+          {NAV.slice(0, 3).map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              end={n.to === '/'}
+              className={({ isActive }) =>
+                'text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap ' +
+                (isActive
+                  ? 'text-sky-500'
+                  : 'text-gray-700 dark:text-gray-300 hover:text-sky-500')
+              }
+            >
+              {n.label}
+            </NavLink>
+          ))}
+
+          <div className="relative flex items-center" ref={resourcesRef}>
+            <NavLink
+              to="/resources"
+              onClick={() => setResourcesOpen(false)}
+              className={({ isActive }) =>
+                'text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap ' +
+                (isActive || resourcesActive
+                  ? 'text-sky-500'
+                  : 'text-gray-700 dark:text-gray-300 hover:text-sky-500')
+              }
+            >
+              {t('nav.resources') || 'Resources'}
+            </NavLink>
+            <button
+              onClick={() => { setResourcesOpen((v) => !v); setLangOpen(false); setThemeOpen(false); }}
+              className="ml-1 p-0.5 rounded text-gray-700 dark:text-gray-300 hover:text-sky-500 transition-colors"
+              aria-label="Toggle Resources menu"
+              aria-haspopup="menu"
+              aria-expanded={resourcesOpen}
+              aria-controls="resources-menu"
+            >
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${resourcesOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {resourcesOpen && (
+              <div id="resources-menu" role="menu" className="absolute left-1/2 -translate-x-1/2 mt-3 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-gray-200 dark:border-slate-700 overflow-hidden z-50 p-1.5">
+                {resourcesItems.map((item) => {
+                  const basePath = item.to.split('?')[0];
+                  const active = location.pathname === basePath || location.pathname.startsWith(basePath + '/');
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      role="menuitem"
+                      onClick={() => setResourcesOpen(false)}
+                      className={`block px-3 py-2 rounded-lg text-sm transition-colors ${
+                        active
+                          ? 'bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 font-semibold'
+                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {NAV.slice(3).map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
@@ -105,9 +219,25 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <time
+            dateTime={now.toISOString()}
+            title={dateText}
+            className="md:hidden inline-flex items-center text-[10px] sm:text-[11px] font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap"
+          >
+            {shortDateText} <span className="mx-1 text-sky-300 dark:text-sky-700">•</span> {timeText}
+          </time>
+          <time
+            dateTime={now.toISOString()}
+            title={dateText}
+            className="hidden md:inline-flex items-center gap-1.5 text-[11px] xl:text-xs font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap"
+          >
+            <Clock3 className="w-3.5 h-3.5" />
+            {dateText} <span className="text-sky-300 dark:text-sky-700">•</span> {timeText}
+          </time>
+
           <div className="relative" ref={langRef}>
             <button
-              onClick={() => { setLangOpen(!langOpen); setThemeOpen(false); }}
+              onClick={() => { setLangOpen(!langOpen); setThemeOpen(false); setResourcesOpen(false); }}
               className="flex items-center gap-1 px-2 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors"
               aria-label="Change language"
               aria-expanded={langOpen}
@@ -149,7 +279,7 @@ export default function Header() {
 
           <div className="relative" ref={themeRef}>
             <button
-              onClick={() => { setThemeOpen(!themeOpen); setLangOpen(false); }}
+              onClick={() => { setThemeOpen(!themeOpen); setLangOpen(false); setResourcesOpen(false); }}
               className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-gray-300 transition-colors"
               aria-label="Change theme"
               aria-expanded={themeOpen}
@@ -219,7 +349,75 @@ export default function Header() {
 
       {open && (
         <div className="lg:hidden border-t border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 space-y-1">
-          {NAV.map((n) => (
+          <div className="flex items-center gap-1.5 pb-2 text-xs font-bold text-sky-600 dark:text-sky-400">
+            <Clock3 className="w-3.5 h-3.5" />
+            <time dateTime={now.toISOString()}>
+              {dateText} <span className="text-sky-300 dark:text-sky-700">•</span> {timeText}
+            </time>
+          </div>
+
+          {NAV.slice(0, 3).map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              end={n.to === '/'}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                'block py-2 text-sm ' +
+                (isActive
+                  ? 'text-sky-500 font-semibold'
+                  : 'text-gray-700 dark:text-gray-300')
+              }
+            >
+              {n.label}
+            </NavLink>
+          ))}
+
+          <div className="border-t border-gray-100 dark:border-slate-800 pt-1">
+            <div className="flex items-center justify-between">
+              <NavLink
+                to="/resources"
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  'py-2 text-sm ' +
+                  (isActive || resourcesActive
+                    ? 'text-sky-500 font-semibold'
+                    : 'text-gray-700 dark:text-gray-300')
+                }
+              >
+                {t('nav.resources') || 'Resources'}
+              </NavLink>
+              <button
+                onClick={() => setMobileResourcesOpen((v) => !v)}
+                className="p-2 -mr-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800"
+                aria-label="Toggle Resources menu"
+                aria-expanded={mobileResourcesOpen}
+                aria-controls="mobile-resources-menu"
+              >
+                <ChevronDown className={`w-4 h-4 transition-transform ${mobileResourcesOpen ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+            {mobileResourcesOpen && (
+              <div id="mobile-resources-menu" className="pl-3 pb-1 space-y-1">
+                {resourcesItems.map((item) => {
+                  const basePath = item.to.split('?')[0];
+                  const active = location.pathname === basePath || location.pathname.startsWith(basePath + '/');
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => { setOpen(false); setMobileResourcesOpen(false); }}
+                      className={`block py-2 text-sm ${active ? 'text-sky-500 font-semibold' : 'text-gray-600 dark:text-gray-400'}`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {NAV.slice(3).map((n) => (
             <NavLink
               key={n.to}
               to={n.to}

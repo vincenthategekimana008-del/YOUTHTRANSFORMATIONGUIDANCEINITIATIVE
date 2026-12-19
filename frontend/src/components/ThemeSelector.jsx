@@ -9,7 +9,7 @@ const THEMES = [
 
 export default function ThemeSelector() {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('ytgp_theme') || 'system');
+  const [theme, setTheme] = useState(() => localStorage.getItem('YTGI_theme') || 'system');
   const ref = useRef(null);
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function ThemeSelector() {
   }, []);
 
   const apply = (code) => {
-    localStorage.setItem('ytgp_theme', code);
+    localStorage.setItem('YTGI_theme', code);
     setTheme(code);
     const isDark = code === 'dark' || (code === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', isDark);

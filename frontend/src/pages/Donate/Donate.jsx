@@ -10,7 +10,7 @@ const SUPPORT_AREAS = [
   { icon: GraduationCap, title: 'Mentor Training', body: 'Train and certify mentors who guide students through the transformation journey.' },
   { icon: BookOpen, title: 'Learning Materials', body: 'Provide the 12-module curriculum, workbooks, and reflection journals.' },
   { icon: Users, title: 'Student Development Activities', body: 'Fund practical activities, group sessions, and field trips.' },
-  { icon: Building2, title: 'School Transformation Rooms', body: 'Create dedicated safe spaces for YTGP sessions at partner schools.' },
+  { icon: Building2, title: 'School Transformation Rooms', body: 'Create dedicated safe spaces for YTGI sessions at partner schools.' },
   { icon: HandHeart, title: 'Professional Support & Referrals', body: 'Enable professional counselling, medical, and legal referrals when needed.' },
   { icon: Sparkles, title: 'Youth Leadership Activities', body: 'Support youth-led initiatives, alumni networks, and peer mentoring.' },
 ];
@@ -89,7 +89,7 @@ export default function Donate() {
         <div className="relative max-w-7xl mx-auto px-4 py-20 md:py-28">
           <div className="max-w-3xl">
             <div className="text-xs font-bold text-emerald-100 tracking-widest mb-3 uppercase">
-              Support YTGP
+              Support YTGI
             </div>
             <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
               Invest in a Young Person's Future
@@ -152,7 +152,7 @@ export default function Donate() {
             Six areas where your support matters
           </h2>
           <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            YTGP is structured so every contribution has a clear, documented purpose.
+            YTGI is structured so every contribution has a clear, documented purpose.
           </p>
         </div>
 
@@ -178,7 +178,7 @@ export default function Donate() {
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border border-gray-100 dark:border-slate-700 shadow-sm">
             <div className="text-center mb-8">
               <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                Why support YTGP?
+                Why support YTGI?
               </h2>
             </div>
             <div className="grid md:grid-cols-3 gap-6">
@@ -385,7 +385,7 @@ export default function Donate() {
               <ArrowRight className="w-5 h-5" />
             </Link>
             <Link to="/contact" className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-sky-600 transition">
-              Contact YTGP
+              Contact YTGI
             </Link>
           </div>
         </div>

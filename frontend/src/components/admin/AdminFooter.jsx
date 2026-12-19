@@ -18,7 +18,7 @@ export default function AdminFooter() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const user = JSON.parse(localStorage.getItem('ytgp_user') || '{}');
+  const user = JSON.parse(localStorage.getItem('YTGI_user') || '{}');
   const refreshRef = useRef(null);
 
   // Live clock
@@ -282,7 +282,7 @@ export default function AdminFooter() {
 
             {/* Copyright */}
             <span className="text-slate-400 dark:text-slate-500 hidden xl:inline">
-              © {new Date().getFullYear()} YTGP
+              © {new Date().getFullYear()} YTGI
             </span>
           </div>
         </div>

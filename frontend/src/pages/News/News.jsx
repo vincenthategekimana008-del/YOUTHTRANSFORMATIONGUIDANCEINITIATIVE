@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Calendar, Tag, ArrowRight, Newspaper } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const CATEGORIES = ['ALL', 'NEWS', 'STORY', 'ANNOUNCEMENT', 'EVENT'];
 
@@ -51,21 +52,24 @@ export default function News() {
   return (
     <>
       {/* HERO */}
-      <section className="bg-gradient-to-br from-sky-600 to-sky-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-20 md:py-24">
-          <div className="max-w-3xl">
-            <div className="text-xs font-bold text-sky-200 tracking-widest mb-3 uppercase">
-              News & Stories
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
-              Latest News and Stories
-            </h1>
-            <p className="text-lg text-sky-50">
-              Announcements, updates, and stories from the YTGP journey — as transformation happens.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="News & Stories"
+        title="Latest News and Stories"
+        description="Announcements, updates, and stories from the YTGI journey - as transformation happens."
+        backgroundImage="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-sky-900/80 via-slate-900/70 to-sky-800/75"
+        actions={[
+          { label: 'Browse Stories', href: '#news-list', trailingIcon: ArrowRight },
+          { label: 'Contact YTGI', to: '/contact', variant: 'secondary' },
+        ]}
+        rightImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="Students and community stories"
+        rightBadge="Stay updated"
+        rightTitle="Stories of growth and impact"
+        rightDescription="Read the latest updates, announcements, and transformation stories from YTGI."
+        rightCtaLabel="Read stories"
+        rightCtaHref="#news-list"
+      />
 
       {/* CATEGORY FILTER */}
       <section className="max-w-7xl mx-auto px-4 pt-12">
@@ -87,7 +91,7 @@ export default function News() {
       </section>
 
       {/* ARTICLES GRID */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
+      <section id="news-list" className="max-w-7xl mx-auto px-4 py-12">
         {loading && (
           <div className="text-center py-16 text-gray-500 dark:text-gray-400">
             Loading news...
@@ -114,7 +118,7 @@ export default function News() {
                 : `No ${activeCategory.toLowerCase()} articles yet. Try another category.`}
             </p>
             <Link to="/contact" className="inline-flex items-center gap-2 bg-sky-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-sky-600 transition">
-              Contact YTGP
+              Contact YTGI
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

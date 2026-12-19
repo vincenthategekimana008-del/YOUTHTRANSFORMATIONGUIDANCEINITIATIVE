@@ -31,7 +31,7 @@ export default function AdminSchools() {
   const [cells, setCells] = useState([]);
   const [villages, setVillages] = useState([]);
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -259,7 +259,7 @@ export default function AdminSchools() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ytgp-schools-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `YTGI-schools-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -270,7 +270,7 @@ export default function AdminSchools() {
     <AdminLayout>
       <WorkspaceHeader
         title="Schools"
-        description="Partner schools hosting YTGP programs"
+        description="Partner schools hosting YTGI programs"
         breadcrumb={[{ label: 'Admin', href: '/admin' }, { label: 'Schools' }]}
         stats={stats}
         actions={

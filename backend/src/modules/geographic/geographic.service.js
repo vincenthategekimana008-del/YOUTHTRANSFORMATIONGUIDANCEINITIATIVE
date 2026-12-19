@@ -224,7 +224,8 @@ export async function getChildren(parentType, parentId, lang = 'en') {
   const cfg = CHILD_MAP[parentType];
   if (!cfg) return [];
 
-  const parent = await prisma[parentType]?.findUnique?.({ where: { id: parentId } });
+  const parentDelegate = { province: 'provinces', district: 'districts', sector: 'sectors', cell: 'cells' }[parentType] || parentType;
+  const parent = await prisma[parentDelegate]?.findUnique?.({ where: { id: parentId } });
   if (!parent) return [];
 
   // `cells` and `villages` have no `code` column in the live schema.

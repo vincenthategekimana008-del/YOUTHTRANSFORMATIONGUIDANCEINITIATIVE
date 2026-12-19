@@ -24,7 +24,7 @@ export default function AdminMentors() {
   const [formError, setFormError] = useState('');
   const [assigning, setAssigning] = useState({});
 
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -181,7 +181,7 @@ export default function AdminMentors() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ytgp-mentors-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `YTGI-mentors-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -192,7 +192,7 @@ export default function AdminMentors() {
     <AdminLayout>
       <WorkspaceHeader
         title="Mentors"
-        description="Manage YTGP mentors and their school assignments"
+        description="Manage YTGI mentors and their school assignments"
         breadcrumb={[{ label: 'Admin', href: '/admin' }, { label: 'Mentors' }]}
         stats={stats}
         actions={
@@ -505,7 +505,7 @@ export default function AdminMentors() {
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm"
-                  placeholder="jean@ytgp.test"
+                  placeholder="jean@YTGI.test"
                 />
               </Field>
               <Field label="Phone">

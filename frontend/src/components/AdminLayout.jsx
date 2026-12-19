@@ -63,30 +63,30 @@ const ALL_ITEMS = MENU_GROUPS.flatMap((g) => g.items);
 export default function AdminLayout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('ytgp_user') || '{}');
+  const user = JSON.parse(localStorage.getItem('YTGI_user') || '{}');
 
   const [collapsed, setCollapsed] = useState(
-    () => localStorage.getItem('ytgp_sidebar_collapsed') === 'true'
+    () => localStorage.getItem('YTGI_sidebar_collapsed') === 'true'
   );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [favorites, setFavorites] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('ytgp_favorites') || '[]');
+      return JSON.parse(localStorage.getItem('YTGI_favorites') || '[]');
     } catch {
       return [];
     }
   });
   const [collapsedGroups, setCollapsedGroups] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('ytgp_collapsed_groups') || '[]');
+      return JSON.parse(localStorage.getItem('YTGI_collapsed_groups') || '[]');
     } catch {
       return [];
     }
   });
   const [recent, setRecent] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('ytgp_sidebar_recent') || '[]');
+      return JSON.parse(localStorage.getItem('YTGI_sidebar_recent') || '[]');
     } catch {
       return [];
     }
@@ -96,20 +96,20 @@ export default function AdminLayout({ children }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const userMenuRef = useRef(null);
-  const token = localStorage.getItem('ytgp_access_token');
+  const token = localStorage.getItem('YTGI_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
   useEffect(() => {
-    localStorage.setItem('ytgp_sidebar_collapsed', collapsed);
+    localStorage.setItem('YTGI_sidebar_collapsed', collapsed);
   }, [collapsed]);
   useEffect(() => {
-    localStorage.setItem('ytgp_favorites', JSON.stringify(favorites));
+    localStorage.setItem('YTGI_favorites', JSON.stringify(favorites));
   }, [favorites]);
   useEffect(() => {
-    localStorage.setItem('ytgp_collapsed_groups', JSON.stringify(collapsedGroups));
+    localStorage.setItem('YTGI_collapsed_groups', JSON.stringify(collapsedGroups));
   }, [collapsedGroups]);
   useEffect(() => {
-    localStorage.setItem('ytgp_sidebar_recent', JSON.stringify(recent));
+    localStorage.setItem('YTGI_sidebar_recent', JSON.stringify(recent));
   }, [recent]);
 
   useEffect(() => {
@@ -180,8 +180,8 @@ export default function AdminLayout({ children }) {
   };
 
   const logout = () => {
-    localStorage.removeItem('ytgp_access_token');
-    localStorage.removeItem('ytgp_user');
+    localStorage.removeItem('YTGI_access_token');
+    localStorage.removeItem('YTGI_user');
     navigate('/login');
   };
 
@@ -302,7 +302,7 @@ export default function AdminLayout({ children }) {
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <div className="font-bold text-sm text-white truncate">YTGP Admin</div>
+              <div className="font-bold text-sm text-white truncate">YTGI Admin</div>
               <div className="text-[11px] text-indigo-300/70 truncate">Management Portal</div>
             </div>
           )}

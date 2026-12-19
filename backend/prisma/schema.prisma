@@ -1772,7 +1772,7 @@ model resource_attachments {
 
 model gofile_folders {
   id             String   @id @default(uuid()) @db.Uuid
-  path           String   @unique @db.VarChar(255) // e.g. "YTGP_WEBSITE/RESOURCES/LEARNING_MATERIALS"
+  path           String   @unique @db.VarChar(255) // e.g. "YTGI_WEBSITE/RESOURCES/LEARNING_MATERIALS"
   gofile_folder_id String @map("gofile_folder_id") @db.VarChar(100)
   parent_path    String?  @map("parent_path") @db.VarChar(255)
   created_at     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)

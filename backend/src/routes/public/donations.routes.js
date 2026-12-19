@@ -98,7 +98,7 @@ router.post('/donate/intent', async (req, res) => {
     res.status(201).json({
       success: true,
       message:
-        'Thank you for your interest in supporting YTGP. Our team will reach out within 2–3 business days to arrange the donation.',
+        'Thank you for your interest in supporting YTGI. Our team will reach out within 2–3 business days to arrange the donation.',
       id: saved.id,
     });
   } catch (err) {

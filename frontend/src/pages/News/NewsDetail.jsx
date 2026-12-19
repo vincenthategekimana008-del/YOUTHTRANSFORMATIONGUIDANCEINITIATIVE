@@ -143,7 +143,7 @@ export default function NewsDetail() {
         <div className="mt-12 pt-6 border-t border-gray-200 dark:border-slate-700 flex items-center justify-between flex-wrap gap-4">
           <span className="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
             <User className="w-4 h-4" />
-            YTGP Communications
+            YTGI Communications
           </span>
           <Link
             to="/news"

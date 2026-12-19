@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Handshake, Building2, Users, GraduationCap, Heart, Globe } from 'lucide-react';
+import PageHero from '../../components/PageHero';
 
 const PARTNER_TYPES = [
   {
     icon: GraduationCap,
     title: 'Schools',
-    body: 'Secondary schools that host YTGP programs and open their doors to student transformation.',
+    body: 'Secondary schools that host YTGI programs and open their doors to student transformation.',
   },
   {
     icon: Building2,
@@ -37,8 +38,8 @@ const PARTNER_TYPES = [
 const WAYS_TO_COLLABORATE = [
   {
     n: '01',
-    title: 'Host a YTGP Program',
-    body: 'If you lead a school or community center, you can host YTGP sessions for your students.',
+    title: 'Host a YTGI Program',
+    body: 'If you lead a school or community center, you can host YTGI sessions for your students.',
   },
   {
     n: '02',
@@ -71,37 +72,25 @@ export default function Partners() {
   return (
     <>
       {/* HERO */}
-      <section className="relative bg-gradient-to-br from-sky-600 via-sky-700 to-sky-900 text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(circle_at_30%_20%,_white,_transparent_60%)]" />
-        <div className="relative max-w-7xl mx-auto px-4 py-20 md:py-28">
-          <div className="max-w-3xl">
-            <div className="text-xs font-bold text-sky-200 tracking-widest mb-3 uppercase">
-              Our Partners
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              Together, We Can Build<br className="hidden md:inline" /> Stronger Futures
-            </h1>
-            <p className="text-lg text-sky-50 mb-6">
-              Transformation does not happen alone. It happens when schools, professionals,
-              communities, and supporters come together around a shared commitment to young people.
-            </p>
-            <p className="text-lg text-sky-50 mb-8">
-              YTGP welcomes partnerships with schools, professional institutions, youth
-              organizations, development partners, NGOs, foundations, individual professionals,
-              sponsors, and donors.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/become-a-partner" className="inline-flex items-center gap-2 bg-white text-sky-700 px-6 py-3 rounded-lg font-semibold hover:bg-sky-50 transition">
-                Become a Partner
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-              <Link to="/about" className="inline-flex items-center gap-2 border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-sky-700 transition">
-                Learn About YTGP
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Our Partners"
+        title="Together, We Can Build"
+        titleAccent="Stronger Futures"
+        description="Transformation happens when schools, professionals, communities, and supporters come together around a shared commitment to young people."
+        backgroundImage="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-sky-900/80 via-indigo-900/70 to-slate-900/80"
+        actions={[
+          { label: 'Become a Partner', to: '/become-a-partner', trailingIcon: ArrowRight },
+          { label: 'Learn About YTGI', to: '/about', variant: 'secondary' },
+        ]}
+        rightImage="https://images.unsplash.com/photo-1556761175-b413da4baf72?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="Partners collaborating"
+        rightBadge="Partnership"
+        rightTitle="Partner with a purpose"
+        rightDescription="Join schools, institutions, and supporters helping young people grow with guidance and dignity."
+        rightCtaLabel="Become a partner"
+        rightCtaTo="/become-a-partner"
+      />
 
       {/* PARTNER TYPES */}
       <section className="max-w-7xl mx-auto px-4 py-20">
@@ -166,11 +155,11 @@ export default function Partners() {
               <Handshake className="w-8 h-8" />
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              Why partner with YTGP?
+              Why partner with YTGI?
             </h2>
             <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-8">
-              YTGP works with secondary-school students at a critical stage in their lives.
-              A partnership with YTGP means directly contributing to the development of young
+              YTGI works with secondary-school students at a critical stage in their lives.
+              A partnership with YTGI means directly contributing to the development of young
               people who will shape Rwanda's future — with measurable structure, ethical
               safeguarding, and long-term commitment.
             </p>
