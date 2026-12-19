@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import AdminLayout from '../../components/AdminLayout';
 import { WorkspaceHeader } from '../../components/admin/Workspace';
+import LogoManager from '../../components/admin/LogoManager';
 
 const SECTIONS_CONFIG = [
   {
@@ -37,9 +38,10 @@ const SECTIONS_CONFIG = [
     key: 'branding',
     label: 'Branding',
     icon: 'palette',
-    description: 'Visual identity of the public site',
+    description: 'Visual identity of the public site (logo, colors, slogan)',
     group: 'General',
     fields: [
+      { key: 'branding.logo_url', label: 'Website Logo', type: 'logo', default: '', hint: 'Use an image link or upload a logo from your device. It appears on the public navbar and footer.' },
       { key: 'branding.primary_color', label: 'Primary Color', type: 'color', default: '#0ea5e9' },
       { key: 'branding.secondary_color', label: 'Secondary Color', type: 'color', default: '#10b981' },
       { key: 'branding.slogan', label: 'Slogan', type: 'text', default: 'Transform the Mindset. Empower the Person. Change the Behaviour. Build the Future.' },
@@ -187,7 +189,7 @@ export default function AdminSettings() {
   const [customForm, setCustomForm] = useState({ key: '', value: '', type: 'text' });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const token = localStorage.getItem('YTGI_access_token');
+  const token = localStorage.getItem('ytgi_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
@@ -244,6 +246,11 @@ export default function AdminSettings() {
     setSettings((prev) => ({ ...prev, [key]: value }));
     if (immediate) save(key, value);
     else saveDebounced(key, value);
+  };
+
+  // Update local state only, when the value has already been persisted (e.g. logo upload).
+  const setFieldValue = (key, value) => {
+    setSettings((prev) => ({ ...prev, [key]: value }));
   };
 
   const resetField = async (key, defaultValue) => {
@@ -607,7 +614,7 @@ export default function AdminSettings() {
                                 Saving
                               </span>
                             )}
-                            {field.default !== undefined && (
+                            {field.default !== undefined && field.type !== 'logo' && (
                               <button
                                 onClick={() => resetField(field.key, field.default)}
                                 className="text-xs text-slate-400 hover:text-sky-600 px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition"
@@ -619,7 +626,14 @@ export default function AdminSettings() {
                           </div>
                         </div>
 
-                        {field.type === 'boolean' ? (
+                        {field.type === 'logo' ? (
+                          <LogoManager
+                            value={value}
+                            base={base}
+                            headers={headers}
+                            onSaved={setFieldValue}
+                          />
+                        ) : field.type === 'boolean' ? (
                           <div className="flex items-center justify-between mt-3">
                             <span className="text-xs text-slate-500">
                               {value === true || value === 'true' ? 'Enabled' : 'Disabled'}

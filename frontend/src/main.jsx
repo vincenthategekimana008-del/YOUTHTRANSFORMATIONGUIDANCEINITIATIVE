@@ -6,7 +6,7 @@ import './i18n/config.js';
 import './index.css';
 
 // Apply saved theme BEFORE React renders to avoid flash
-const savedTheme = localStorage.getItem('YTGI_theme') || 'system';
+const savedTheme = localStorage.getItem('ytgi_theme') || 'system';
 const isDark =
   savedTheme === 'dark' ||
   (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -14,7 +14,7 @@ document.documentElement.classList.toggle('dark', isDark);
 
 // React to system theme changes when 'system' is selected
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-  if ((localStorage.getItem('YTGI_theme') || 'system') === 'system') {
+  if ((localStorage.getItem('ytgi_theme') || 'system') === 'system') {
     document.documentElement.classList.toggle('dark', e.matches);
   }
 });

@@ -4,6 +4,7 @@ import {
   MessageCircle, Send, Link as LinkIcon, Mail, Phone, MapPin, ArrowUp,
   CheckCircle, AlertCircle
 } from 'lucide-react';
+import { getBrandingSettings, resolveAssetUrl } from '../services/branding';
 
 // Brand icons as inline SVGs (Lucide doesn't export brand logos)
 const FacebookIcon = ({ className }) => (
@@ -44,6 +45,7 @@ const YEAR = new Date().getFullYear();
 export default function Footer() {
   const [links, setLinks] = useState([]);
   const [linksError, setLinksError] = useState(false);
+  const [branding, setBranding] = useState({});
 
   const [email, setEmail] = useState('');
   const [subStatus, setSubStatus] = useState('idle');
@@ -55,6 +57,7 @@ export default function Footer() {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data) => setLinks(Array.isArray(data) ? data : []))
       .catch(() => setLinksError(true));
+    getBrandingSettings().then(setBranding).catch(() => {});
   }, []);
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -90,33 +93,35 @@ export default function Footer() {
     }
   };
 
+  const logoUrl = resolveAssetUrl(branding['branding.logo_url']);
+  const slogan = branding['branding.slogan'] || 'Transform the Mindset. Empower the Person. Change the Behaviour. Build the Future.';
+  const orgName = branding['org.name'] || 'YTGI';
+
   return (
     <footer className="bg-slate-900 text-slate-300 mt-16">
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Column 1 — Identity + social */}
           <div>
-            <Link to="/" className="inline-flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center text-white font-bold">
-                Y
-              </div>
+            <Link to="/" className="group inline-flex items-center gap-4 mb-5">
+              {logoUrl ? (
+                <span className="relative inline-flex w-20 h-20 shrink-0 items-center justify-center rounded-2xl bg-white p-2 shadow-xl shadow-sky-900/30 ring-1 ring-sky-300/60 transition-transform duration-300 group-hover:scale-105">
+                  <span className="absolute -inset-1.5 rounded-2xl bg-gradient-to-br from-sky-400/40 to-indigo-500/30 blur-md -z-10" />
+                  <img src={logoUrl} alt={orgName} className="w-full h-full object-contain" />
+                </span>
+              ) : (
+                <div className="w-16 h-16 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-2xl shadow-lg">Y</div>
+              )}
               <div>
-                <div className="font-bold text-white text-sm">YTGI</div>
-                <div className="text-xs text-slate-400">Youth Transformation</div>
+                <div className="font-extrabold text-white text-xl tracking-tight">{orgName}</div>
+                <div className="text-[11px] uppercase tracking-widest text-sky-300 mt-0.5">Youth Transformation</div>
               </div>
             </Link>
             <p className="text-sm text-slate-400 mb-3 leading-relaxed">
-              A structured personal transformation and development journey for
-              secondary-school students in Rwanda.
+              A structured personal transformation and development journey for secondary-school students in Rwanda.
             </p>
-            <p className="text-xs italic text-sky-400 leading-relaxed mb-5">
-              Transform the Mindset. Empower the Person. Change the Behaviour. Build the Future.
-            </p>
-
+            <p className="text-xs italic text-sky-400 leading-relaxed mb-5">{slogan}</p>
             <div>
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">
-                Follow YTGI
-              </div>
+              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Follow YTGI</div>
               {linksError ? (
                 <p className="text-xs text-slate-500">Social links unavailable right now.</p>
               ) : links.length === 0 ? (
@@ -127,13 +132,7 @@ export default function Footer() {
                     const Icon = ICON_MAP[link.icon_name] || LinkIcon;
                     return (
                       <li key={link.id}>
-                        <a
-                          href={link.profile_url}
-                          target="_blank"
-                          rel="noopener noreferrer external"
-                          aria-label={`${link.platform_name} (opens in new tab)`}
-                          className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:bg-sky-500 hover:text-white transition-colors"
-                        >
+                        <a href={link.profile_url} target="_blank" rel="noopener noreferrer external" aria-label={`${link.platform_name} (opens in new tab)`} className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:bg-sky-500 hover:text-white transition-colors">
                           <Icon className="w-4 h-4" />
                         </a>
                       </li>
@@ -144,11 +143,8 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Column 2 — Quick Links */}
           <div>
-            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-4">
-              Quick Links
-            </h3>
+            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-4">Quick Links</h3>
             <ul className="space-y-2 text-sm">
               {[
                 { to: '/', label: 'Home' },
@@ -163,45 +159,21 @@ export default function Footer() {
                 { to: '/contact', label: 'Contact' },
               ].map((item) => (
                 <li key={item.to}>
-                  <Link to={item.to} className="text-slate-400 hover:text-sky-400 transition-colors">
-                    {item.label}
-                  </Link>
+                  <Link to={item.to} className="text-slate-400 hover:text-sky-400 transition-colors">{item.label}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 3 — Get involved */}
           <div>
-            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-4">
-              Get Involved
-            </h3>
+            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-4">Get Involved</h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/become-a-partner" className="text-slate-400 hover:text-sky-400 transition-colors">
-                  Become a Partner
-                </Link>
-              </li>
-              <li>
-                <Link to="/donate" className="text-slate-400 hover:text-sky-400 transition-colors">
-                  Donate to YTGI
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-slate-400 hover:text-sky-400 transition-colors">
-                  Volunteer With Us
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-slate-400 hover:text-sky-400 transition-colors">
-                  Contact Us
-                </Link>
-              </li>
+              <li><Link to="/become-a-partner" className="text-slate-400 hover:text-sky-400 transition-colors">Become a Partner</Link></li>
+              <li><Link to="/donate" className="text-slate-400 hover:text-sky-400 transition-colors">Donate to YTGI</Link></li>
+              <li><Link to="/contact" className="text-slate-400 hover:text-sky-400 transition-colors">Volunteer With Us</Link></li>
+              <li><Link to="/contact" className="text-slate-400 hover:text-sky-400 transition-colors">Contact Us</Link></li>
             </ul>
-
-            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-3 mt-6">
-              Legal
-            </h3>
+            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-3 mt-6">Legal</h3>
             <ul className="space-y-2 text-sm">
               <li><span className="text-slate-500 text-xs">Privacy Policy</span></li>
               <li><span className="text-slate-500 text-xs">Terms & Conditions</span></li>
@@ -210,78 +182,37 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Column 4 — Contact + Newsletter */}
           <div>
-            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-4">
-              Contact
-            </h3>
+            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-4">Contact</h3>
             <ul className="space-y-3 text-sm mb-6">
               <li>
-                <a
-                  href="mailto:youthtransformationg@gmail.com"
-                  className="flex items-start gap-2 text-slate-400 hover:text-sky-400 transition-colors"
-                >
+                <a href="mailto:youthtransformationg@gmail.com" className="flex items-start gap-2 text-slate-400 hover:text-sky-400 transition-colors">
                   <Mail className="w-4 h-4 mt-0.5 shrink-0" />
                   <span className="break-all">youthtransformationg@gmail.com</span>
                 </a>
               </li>
               <li>
-                <a
-                  href="tel:+250788898351"
-                  className="flex items-start gap-2 text-slate-400 hover:text-sky-400 transition-colors"
-                >
+                <a href="tel:+250788898351" className="flex items-start gap-2 text-slate-400 hover:text-sky-400 transition-colors">
                   <Phone className="w-4 h-4 mt-0.5 shrink-0" />
                   <span>+250 788 898 351</span>
                 </a>
               </li>
               <li className="flex items-start gap-2 text-slate-400">
                 <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
-                <span className="flex items-center gap-1.5">
-                  <span aria-label="Rwanda" role="img">🇷🇼</span>
-                  Kigali, Rwanda
-                </span>
+                <span>Kigali, Rwanda</span>
               </li>
             </ul>
 
-            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-3">
-              Newsletter
-            </h3>
-            <p className="text-xs text-slate-400 mb-3">
-              Get YTGI updates in your inbox. No spam.
-            </p>
+            <h3 className="font-bold text-white text-sm uppercase tracking-wide mb-3">Newsletter</h3>
+            <p className="text-xs text-slate-400 mb-3">Get YTGI updates in your inbox. No spam.</p>
             <form onSubmit={subscribe} className="space-y-2">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-                disabled={subStatus === 'sending'}
-                className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:opacity-50"
-              />
-              <button
-                type="submit"
-                disabled={subStatus === 'sending'}
-                className="w-full inline-flex items-center justify-center gap-2 bg-sky-500 text-white text-sm font-semibold py-2 rounded-lg hover:bg-sky-600 transition disabled:opacity-50"
-              >
-                {subStatus === 'sending' ? 'Subscribing...' : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    Subscribe
-                  </>
-                )}
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required disabled={subStatus === 'sending'} className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:opacity-50" />
+              <button type="submit" disabled={subStatus === 'sending'} className="w-full inline-flex items-center justify-center gap-2 bg-sky-500 text-white text-sm font-semibold py-2 rounded-lg hover:bg-sky-600 transition disabled:opacity-50">
+                {subStatus === 'sending' ? 'Subscribing...' : (<><Send className="w-4 h-4" />Subscribe</>)}
               </button>
               {subMsg && (
-                <div
-                  className={`flex items-start gap-1.5 text-xs ${
-                    subStatus === 'success' ? 'text-emerald-400' : 'text-red-400'
-                  }`}
-                >
-                  {subStatus === 'success' ? (
-                    <CheckCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                  ) : (
-                    <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                  )}
+                <div className={`flex items-start gap-1.5 text-xs ${subStatus === 'success' ? 'text-emerald-400' : 'text-red-400'}`}>
+                  {subStatus === 'success' ? <CheckCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />}
                   <span>{subMsg}</span>
                 </div>
               )}
@@ -289,19 +220,11 @@ export default function Footer() {
           </div>
         </div>
       </div>
-
       <div className="border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-slate-500 text-center md:text-left">
-            © {YEAR} Youth Transformation and Guidance Initiatives. All rights reserved.
-          </p>
-          <button
-            onClick={scrollTop}
-            className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-sky-400 transition-colors"
-            aria-label="Back to top"
-          >
-            <ArrowUp className="w-3.5 h-3.5" />
-            Back to top
+          <p className="text-xs text-slate-500 text-center md:text-left">Ac {YEAR} Youth Transformation Guidance Initiatives (YTGI). All rights reserved.</p>
+          <button onClick={scrollTop} className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-sky-400 transition-colors" aria-label="Back to top">
+            <ArrowUp className="w-3.5 h-3.5" /> Back to top
           </button>
         </div>
       </div>

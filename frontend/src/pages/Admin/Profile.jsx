@@ -11,7 +11,7 @@ export default function AdminProfile() {
   const [pwMessage, setPwMessage] = useState('');
   const [error, setError] = useState('');
 
-  const token = localStorage.getItem('YTGI_access_token');
+  const token = localStorage.getItem('ytgi_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
   useEffect(() => {

@@ -17,7 +17,7 @@ i18n
     interpolation: { escapeValue: false },
     detection: {
       order: ['localStorage', 'navigator'],
-      lookupLocalStorage: 'YTGI_language',
+      lookupLocalStorage: 'ytgi_language',
       caches: ['localStorage'],
     },
   });

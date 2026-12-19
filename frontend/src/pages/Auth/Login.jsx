@@ -1,15 +1,36 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, LogIn, ArrowLeft } from 'lucide-react';
+import { getBrandingSettings, resolveAssetUrl } from '../../services/branding';
 
 export default function Login() {
   const navigate = useNavigate();
+  const [branding, setBranding] = useState({});
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [socialNotice, setSocialNotice] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getBrandingSettings()
+      .then((data) => active && setBranding(data || {}))
+      .catch(() => {});
+    const refresh = () =>
+      getBrandingSettings(true)
+        .then((data) => active && setBranding(data || {}))
+        .catch(() => {});
+    window.addEventListener('ytgi-branding-updated', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('ytgi-branding-updated', refresh);
+    };
+  }, []);
+
+  const logoUrl = resolveAssetUrl(branding['branding.logo_url']);
+  const orgName = branding['org.name'] || 'YTGI';
 
   const handleSocial = (provider) => {
     setSocialNotice(
@@ -22,8 +43,18 @@ export default function Login() {
     e.preventDefault();
     setError('');
     setLoading(true);
+
+    const configuredBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+    if (!configuredBase && import.meta.env.PROD) {
+      setError(
+        'Login is unavailable: the production API URL is not configured. Set VITE_API_URL to your backend URL and rebuild the site.'
+      );
+      setLoading(false);
+      return;
+    }
+    const base = configuredBase || 'http://localhost:5000/api/v1';
+
     try {
-      const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
       const res = await fetch(`${base}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -46,8 +77,8 @@ export default function Login() {
         return;
       }
 
-      localStorage.setItem('YTGI_access_token', data.accessToken);
-      localStorage.setItem('YTGI_user', JSON.stringify(data.user));
+      localStorage.setItem('ytgi_access_token', data.accessToken);
+      localStorage.setItem('ytgi_user', JSON.stringify(data.user));
 
       const roles = data.user?.roles || [];
       if (
@@ -61,10 +92,11 @@ export default function Login() {
       }
     } catch (err) {
       // Only genuine connection failures land here.
+      const hint = /^http:\/\//i.test(base)
+        ? ' A deployed HTTPS site cannot call an http:// API — use an HTTPS backend URL.'
+        : '';
       setError(
-        err?.message
-          ? `Cannot reach the server. ${err.message}`
-          : 'Network error. Please check the backend is running and try again.'
+        `Cannot reach the server at ${base}/auth/login.${hint} ${err?.message || ''}`.trim()
       );
     } finally {
       setLoading(false);
@@ -87,11 +119,18 @@ export default function Login() {
 
         {/* Logo + Heading */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-sky-500 flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4">
-            Y
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Welcome back</h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">Sign in to your YTGI account</p>
+          {logoUrl ? (
+            <div className="relative w-24 h-24 mx-auto mb-5 rounded-3xl bg-white p-2.5 shadow-2xl shadow-sky-900/20 ring-1 ring-sky-200/80 flex items-center justify-center">
+              <span className="absolute -inset-1.5 rounded-3xl bg-gradient-to-br from-sky-400/40 to-indigo-500/30 blur-lg -z-10" />
+              <img src={logoUrl} alt={orgName} className="w-full h-full object-contain" />
+            </div>
+          ) : (
+            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-3xl mx-auto mb-5 shadow-xl shadow-sky-500/25">
+              Y
+            </div>
+          )}
+          <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">Welcome back</h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-2">Sign in to your {orgName} account</p>
         </div>
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-8 border border-gray-100 dark:border-slate-700">

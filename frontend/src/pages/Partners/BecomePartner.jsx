@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, CheckCircle, AlertCircle, Handshake, Heart,
-  Building2, Users, GraduationCap, Send
+  Building2, Users, GraduationCap, Send, ArrowRight
 } from 'lucide-react';
 import PageHero from '../../components/PageHero';
 
@@ -84,34 +84,27 @@ export default function BecomePartner() {
   return (
     <>
       {/* HERO */}
-      <section className="bg-gradient-to-br from-sky-600 via-sky-700 to-sky-900 text-white">
-        <div className="max-w-5xl mx-auto px-4 py-16 md:py-20">
-          <Link
-            to="/partners"
-            className="inline-flex items-center gap-1 text-sm text-sky-200 hover:text-white mb-6"
-          >
+      <PageHero
+        top={(
+          <Link to="/partners" className="inline-flex items-center gap-1 text-sm text-sky-100/90 hover:text-white">
             <ArrowLeft className="w-4 h-4" />
             Back to Partners
           </Link>
-
-          <div className="max-w-3xl">
-            <div className="text-xs font-bold text-sky-200 tracking-widest mb-3 uppercase">
-              Become a Partner
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              Let's Build Stronger Futures Together
-            </h1>
-            <p className="text-lg text-sky-50 mb-4">
-              Whether you're a school, institution, foundation, business, or individual
-              professional â€” there's a way to partner with YTGI that fits what you can offer.
-            </p>
-            <p className="text-lg text-sky-50">
-              Fill in this short form and our partnerships team will get back to you within
-              3â€“5 business days.
-            </p>
-          </div>
-        </div>
-      </section>
+        )}
+        eyebrow="Become a Partner"
+        title="Let's Build Stronger Futures Together"
+        description="Whether you're a school, institution, foundation, business, or individual professional, there's a way to partner with YTGP that fits what you can offer. Fill in the form and our team will get back to you within 3-5 business days."
+        backgroundImage="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1600&q=80&auto=format&fit=crop"
+        overlayClass="bg-gradient-to-br from-sky-900/80 via-sky-800/75 to-slate-900/80"
+        actions={[{ label: 'Start Application', href: '#partner-form', trailingIcon: ArrowRight }]}
+        rightImage="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=900&q=80&auto=format&fit=crop"
+        rightImageAlt="People collaborating on a partnership"
+        rightBadge="Take action"
+        rightTitle="Your support can change a life"
+        rightDescription="Partner with YTGP to bring structured guidance and opportunity to young people."
+        rightCtaLabel="Apply now"
+        rightCtaHref="#partner-form"
+      />
 
       {/* WHY PARTNER */}
       <section className="max-w-5xl mx-auto px-4 -mt-8 relative z-10">
@@ -136,7 +129,7 @@ export default function BecomePartner() {
       </section>
 
       {/* FORM */}
-      <section className="max-w-5xl mx-auto px-4 py-16">
+      <section id="partner-form" className="max-w-5xl mx-auto px-4 py-16">
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-6 md:p-10">
 
           {status === 'success' && (

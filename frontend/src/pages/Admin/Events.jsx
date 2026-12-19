@@ -64,7 +64,7 @@ export default function AdminEvents() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
 
-  const token = localStorage.getItem('YTGI_access_token');
+  const token = localStorage.getItem('ytgi_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = {
     'Content-Type': 'application/json',
@@ -77,7 +77,7 @@ export default function AdminEvents() {
     fetch(`${base}/admin/events`, { headers })
       .then(async (r) => {
         if (r.status === 401) {
-          localStorage.removeItem('YTGI_access_token');
+          localStorage.removeItem('ytgi_access_token');
           window.location.href = '/login';
           return null;
         }

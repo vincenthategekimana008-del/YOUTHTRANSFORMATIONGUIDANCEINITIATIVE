@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AdminHeader from './admin/AdminHeader';
 import AdminFooter from './admin/AdminFooter';
+import { getBrandingSettings, resolveAssetUrl } from '../services/branding';
 
 const MENU_GROUPS = [
   {
@@ -63,30 +64,30 @@ const ALL_ITEMS = MENU_GROUPS.flatMap((g) => g.items);
 export default function AdminLayout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('YTGI_user') || '{}');
+  const user = JSON.parse(localStorage.getItem('ytgi_user') || '{}');
 
   const [collapsed, setCollapsed] = useState(
-    () => localStorage.getItem('YTGI_sidebar_collapsed') === 'true'
+    () => localStorage.getItem('ytgi_sidebar_collapsed') === 'true'
   );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [favorites, setFavorites] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('YTGI_favorites') || '[]');
+      return JSON.parse(localStorage.getItem('ytgi_favorites') || '[]');
     } catch {
       return [];
     }
   });
   const [collapsedGroups, setCollapsedGroups] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('YTGI_collapsed_groups') || '[]');
+      return JSON.parse(localStorage.getItem('ytgi_collapsed_groups') || '[]');
     } catch {
       return [];
     }
   });
   const [recent, setRecent] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('YTGI_sidebar_recent') || '[]');
+      return JSON.parse(localStorage.getItem('ytgi_sidebar_recent') || '[]');
     } catch {
       return [];
     }
@@ -94,22 +95,40 @@ export default function AdminLayout({ children }) {
   const [badges, setBadges] = useState({ messages: 0, newsletter: 0 });
   const [backendOnline, setBackendOnline] = useState(true);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [branding, setBranding] = useState({});
 
   const userMenuRef = useRef(null);
-  const token = localStorage.getItem('YTGI_access_token');
+  const token = localStorage.getItem('ytgi_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const logoUrl = resolveAssetUrl(branding['branding.logo_url']);
 
   useEffect(() => {
-    localStorage.setItem('YTGI_sidebar_collapsed', collapsed);
+    let active = true;
+    getBrandingSettings()
+      .then((data) => active && setBranding(data || {}))
+      .catch(() => {});
+    const refresh = () =>
+      getBrandingSettings(true)
+        .then((data) => active && setBranding(data || {}))
+        .catch(() => {});
+    window.addEventListener('ytgi-branding-updated', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('ytgi-branding-updated', refresh);
+    };
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('ytgi_sidebar_collapsed', collapsed);
   }, [collapsed]);
   useEffect(() => {
-    localStorage.setItem('YTGI_favorites', JSON.stringify(favorites));
+    localStorage.setItem('ytgi_favorites', JSON.stringify(favorites));
   }, [favorites]);
   useEffect(() => {
-    localStorage.setItem('YTGI_collapsed_groups', JSON.stringify(collapsedGroups));
+    localStorage.setItem('ytgi_collapsed_groups', JSON.stringify(collapsedGroups));
   }, [collapsedGroups]);
   useEffect(() => {
-    localStorage.setItem('YTGI_sidebar_recent', JSON.stringify(recent));
+    localStorage.setItem('ytgi_sidebar_recent', JSON.stringify(recent));
   }, [recent]);
 
   useEffect(() => {
@@ -180,8 +199,8 @@ export default function AdminLayout({ children }) {
   };
 
   const logout = () => {
-    localStorage.removeItem('YTGI_access_token');
-    localStorage.removeItem('YTGI_user');
+    localStorage.removeItem('ytgi_access_token');
+    localStorage.removeItem('ytgi_user');
     navigate('/login');
   };
 
@@ -297,9 +316,15 @@ export default function AdminLayout({ children }) {
         `}
       >
         <div className="h-16 border-b border-indigo-900/40 flex items-center gap-3 px-3 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-500/40 shrink-0">
-            Y
-          </div>
+          {logoUrl ? (
+            <div className="w-11 h-11 rounded-xl bg-white p-1.5 shadow-lg shadow-indigo-500/30 ring-1 ring-sky-300/60 flex items-center justify-center shrink-0">
+              <img src={logoUrl} alt="Website logo" className="w-full h-full object-contain" />
+            </div>
+          ) : (
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-500/40 shrink-0">
+              Y
+            </div>
+          )}
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <div className="font-bold text-sm text-white truncate">YTGI Admin</div>

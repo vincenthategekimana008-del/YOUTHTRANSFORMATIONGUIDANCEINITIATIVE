@@ -65,7 +65,7 @@ function timeAgo(date) {
 export default function AdminHeader({ currentPage }) {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const user = JSON.parse(localStorage.getItem('YTGI_user') || '{}');
+  const user = JSON.parse(localStorage.getItem('ytgi_user') || '{}');
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -86,19 +86,19 @@ export default function AdminHeader({ currentPage }) {
   const [notifTab, setNotifTab] = useState('all');
   const [lastActive, setLastActive] = useState(Date.now());
 
-  const [theme, setTheme] = useState(() => localStorage.getItem('YTGI_theme') || 'system');
+  const [theme, setTheme] = useState(() => localStorage.getItem('ytgi_theme') || 'system');
   const [backendOnline, setBackendOnline] = useState(true);
 
   const [recent, setRecent] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('YTGI_recent') || '[]');
+      return JSON.parse(localStorage.getItem('ytgi_recent') || '[]');
     } catch {
       return [];
     }
   });
   const [activity, setActivity] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('YTGI_activity') || '[]');
+      return JSON.parse(localStorage.getItem('ytgi_activity') || '[]');
     } catch {
       return [];
     }
@@ -112,7 +112,7 @@ export default function AdminHeader({ currentPage }) {
   const searchInputRef = useRef(null);
   const pendingG = useRef(false);
 
-  const token = localStorage.getItem('YTGI_access_token');
+  const token = localStorage.getItem('ytgi_access_token');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
   // Language label from i18n — the current one
@@ -219,7 +219,7 @@ export default function AdminHeader({ currentPage }) {
 
   // Apply theme
   useEffect(() => {
-    localStorage.setItem('YTGI_theme', theme);
+    localStorage.setItem('ytgi_theme', theme);
     const isDark =
       theme === 'dark' ||
       (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -332,7 +332,7 @@ export default function AdminHeader({ currentPage }) {
     const entry = { label: item.label, path: item.path, icon: item.icon || 'file', time: Date.now() };
     const updated = [entry, ...activity].slice(0, 15);
     setActivity(updated);
-    localStorage.setItem('YTGI_activity', JSON.stringify(updated));
+    localStorage.setItem('ytgi_activity', JSON.stringify(updated));
   };
 
   const getAllResults = () => {
@@ -371,7 +371,7 @@ export default function AdminHeader({ currentPage }) {
       ...recent.filter((r) => r.path !== item.path),
     ].slice(0, 8);
     setRecent(updated);
-    localStorage.setItem('YTGI_recent', JSON.stringify(updated));
+    localStorage.setItem('ytgi_recent', JSON.stringify(updated));
 
     navigate(item.path);
     setPaletteOpen(false);
@@ -379,14 +379,14 @@ export default function AdminHeader({ currentPage }) {
   };
 
   const logout = () => {
-    localStorage.removeItem('YTGI_access_token');
-    localStorage.removeItem('YTGI_user');
+    localStorage.removeItem('ytgi_access_token');
+    localStorage.removeItem('ytgi_user');
     navigate('/login');
   };
 
   const changeLanguage = (code) => {
     i18n.changeLanguage(code);
-    localStorage.setItem('YTGI_language', code);
+    localStorage.setItem('ytgi_language', code);
     setLangOpen(false);
   };
 
@@ -746,7 +746,7 @@ export default function AdminHeader({ currentPage }) {
             </div>
             {activity.length > 0 && (
               <div className="p-3 border-t border-slate-200 dark:border-slate-700">
-                <button onClick={() => { setActivity([]); localStorage.removeItem('YTGI_activity'); }} className="w-full text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 py-2 rounded-lg">
+                <button onClick={() => { setActivity([]); localStorage.removeItem('ytgi_activity'); }} className="w-full text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 py-2 rounded-lg">
                   Clear activity
                 </button>
               </div>

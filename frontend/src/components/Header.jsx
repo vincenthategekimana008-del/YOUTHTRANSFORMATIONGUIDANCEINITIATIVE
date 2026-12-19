@@ -24,14 +24,15 @@ export default function Header() {
   const [themeOpen, setThemeOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('YTGI_theme') || 'system');
+  const [theme, setTheme] = useState(() => localStorage.getItem('ytgi_theme') || 'system');
   const [now, setNow] = useState(() => new Date());
+  const [branding, setBranding] = useState({});
 
   const langRef = useRef(null);
   const themeRef = useRef(null);
   const resourcesRef = useRef(null);
 
-  const user = JSON.parse(localStorage.getItem('YTGI_user') || '{}');
+  const user = JSON.parse(localStorage.getItem('ytgi_user') || '{}');
   const isAdmin = user.roles?.some((r) =>
     ['SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN'].includes(r)
   );
@@ -77,7 +78,7 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('YTGI_theme', theme);
+    localStorage.setItem('ytgi_theme', theme);
     const isDark =
       theme === 'dark' ||
       (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -99,6 +100,23 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      getBrandingSettings(true)
+        .then((data) => active && setBranding(data || {}))
+        .catch(() => {});
+    };
+    getBrandingSettings()
+      .then((data) => active && setBranding(data || {}))
+      .catch(() => {});
+    window.addEventListener('ytgi-branding-updated', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('ytgi-branding-updated', refresh);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setResourcesOpen(false);
@@ -114,23 +132,37 @@ export default function Header() {
   const currentLang = LANGUAGES.find((l) => l.code === i18n.language) || LANGUAGES[0];
   const currentTheme = THEMES.find((t) => t.code === theme) || THEMES[2];
   const ThemeIcon = currentTheme.icon;
+  const logoUrl = resolveAssetUrl(branding['branding.logo_url']);
 
   const changeLang = (code) => {
     i18n.changeLanguage(code);
-    localStorage.setItem('YTGI_language', code);
+    localStorage.setItem('ytgi_language', code);
     setLangOpen(false);
   };
 
   return (
     <header className="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-gray-200 dark:border-slate-700 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
-        <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center text-white font-bold">
-            Y
-          </div>
+        <Link to="/" className="group flex items-center gap-3 shrink-0">
+          {logoUrl ? (
+            <span className="relative inline-flex w-14 h-14 sm:w-16 sm:h-16 items-center justify-center rounded-2xl bg-white p-1.5 shadow-lg shadow-sky-900/10 ring-1 ring-sky-200/80 dark:ring-sky-800/60 transition-transform duration-300 group-hover:scale-105">
+              <span className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-sky-400/30 to-indigo-500/25 blur-sm -z-10" />
+              <img
+                src={logoUrl}
+                alt={branding['org.name'] || 'YTGI logo'}
+                className="w-full h-full object-contain"
+              />
+            </span>
+          ) : (
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-sky-500/25">
+              Y
+            </div>
+          )}
           <div className="leading-tight hidden sm:block">
-            <div className="font-bold text-sm text-gray-900 dark:text-white">YTGI</div>
-            <div className="text-xs text-gray-600 dark:text-gray-400">
+            <div className="font-extrabold text-base sm:text-lg tracking-tight text-gray-900 dark:text-white transition-colors group-hover:text-sky-600">
+              YTGI
+            </div>
+            <div className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
               Youth Transformation
             </div>
           </div>

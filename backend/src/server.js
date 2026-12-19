@@ -54,12 +54,20 @@ app.set('json replacer', (_key, value) =>
 // ─────────────────────────────────────────────────────────────
 // MIDDLEWARE
 // ─────────────────────────────────────────────────────────────
+const configuredOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(cors({
   origin: [
     'http://localhost:5173',
     'http://localhost:5174',
     'http://localhost:3000',
     'http://127.0.0.1:5173',
+    'https://youthtransformationguidanceiniti.vercel.app',
+    /^https:\/\/youthtransformationguidanceiniti-[a-z0-9-]+\.vercel\.app$/,
+    ...configuredOrigins,
   ],
   credentials: true,
 }));

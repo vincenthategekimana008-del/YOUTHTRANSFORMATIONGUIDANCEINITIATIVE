@@ -146,8 +146,8 @@ export default function AdminGeographic() {
   const [counts, setCounts] = useState({});
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const token = localStorage.getItem('YTGI_access_token');
-  const user = JSON.parse(localStorage.getItem('YTGI_user') || '{}');
+  const token = localStorage.getItem('ytgi_access_token');
+  const user = JSON.parse(localStorage.getItem('ytgi_user') || '{}');
   const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
