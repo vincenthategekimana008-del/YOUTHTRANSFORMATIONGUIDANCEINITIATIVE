@@ -11,6 +11,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [slowWait, setSlowWait] = useState(false);
   const [error, setError] = useState('');
   const [socialNotice, setSocialNotice] = useState('');
 
@@ -42,16 +43,24 @@ export default function Login() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
+    setSlowWait(false);
     setLoading(true);
 
     const base = getApiBase();
+    // Render's free tier can take ~50s to wake up after inactivity. Show a
+    // progress hint and stop waiting after 90s instead of hanging indefinitely.
+    const controller = new AbortController();
+    const abortTimer = setTimeout(() => controller.abort(), 90000);
+    const slowTimer = setTimeout(() => setSlowWait(true), 8000);
 
     try {
       const res = await fetch(`${base}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
+        signal: controller.signal,
       });
 
       // A non-JSON body (proxy error page, gateway timeout, etc.) must not be
@@ -85,13 +94,22 @@ export default function Login() {
       }
     } catch (err) {
       // Only genuine connection failures land here.
-      const hint = /^http:\/\//i.test(base)
-        ? ' A deployed HTTPS site cannot call an http:// API — use an HTTPS backend URL.'
-        : '';
-      setError(
-        `Cannot reach the server at ${base}/auth/login.${hint} ${err?.message || ''}`.trim()
-      );
+      if (err?.name === 'AbortError') {
+        setError(
+          'The backend took too long to respond (90s). The Render service may be asleep or down — please retry in a moment.'
+        );
+      } else {
+        const hint = /^http:\/\//i.test(base)
+          ? ' A deployed HTTPS site cannot call an http:// API — use an HTTPS backend URL.'
+          : '';
+        setError(
+          `Cannot reach the server at ${base}/auth/login.${hint} ${err?.message || ''}`.trim()
+        );
+      }
     } finally {
+      clearTimeout(abortTimer);
+      clearTimeout(slowTimer);
+      setSlowWait(false);
       setLoading(false);
     }
   };
@@ -202,6 +220,11 @@ export default function Login() {
             >
               {loading ? 'Signing in...' : <><LogIn className="w-5 h-5" /> Sign In</>}
             </button>
+            {loading && slowWait && (
+              <p className="text-xs text-center text-sky-700 dark:text-sky-300">
+                First request may take up to a minute while the backend wakes up. Please keep this tab open.
+              </p>
+            )}
           </form>
 
           {/* Divider */}
