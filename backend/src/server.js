@@ -61,6 +61,8 @@ const defaultOrigins = [
   'http://localhost:5174',
   'http://localhost:3000',
   'http://127.0.0.1:5173',
+  'https://youthtransformationguidanceinitiati.vercel.app',
+  /^https:\/\/youthtransformationguidanceinitiati-[a-z0-9-]+\.vercel\.app$/,
   'https://youthtransformationguidanceiniti.vercel.app',
   /^https:\/\/youthtransformationguidanceiniti-[a-z0-9-]+\.vercel\.app$/,
 ];

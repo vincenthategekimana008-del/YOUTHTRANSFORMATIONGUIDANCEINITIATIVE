@@ -30,7 +30,9 @@ Set this in Vercel (Project Settings → Environment Variables) and rebuild:
 VITE_API_URL=https://youthtg-backend.onrender.com/api/v1
 ```
 
-Production builds default to `https://youthtg-backend.onrender.com/api/v1` even if the env var is unset. The API URL **must be HTTPS** — browsers block `http://` requests from an HTTPS site as mixed content. Any `localhost` or `http://` value is ignored on deployed HTTPS sites, and production never falls back to `localhost`. Local development uses `http://localhost:5000/api/v1` (via `frontend/.env` and the Vite dev proxy). The committed `frontend/vercel.json` also proxies `/api/*` and `/uploads/*` to Render as a fallback for relative asset paths.
+Production builds default to `https://youthtg-backend.onrender.com/api/v1` even if the env var is unset. The API URL **must be HTTPS** — browsers block `http://` requests from an HTTPS site as mixed content. Any `localhost` or `http://` value is ignored on deployed HTTPS sites, and production never falls back to `localhost`. Local development uses `http://localhost:5000/api/v1` (via `frontend/.env` and the Vite dev proxy).
+
+Canonical production origin: `https://youthtransformationguidanceinitiati.vercel.app`. Both `frontend/vercel.json` (when Vercel Root Directory is `frontend`) and root `vercel.json` (when Vercel Root Directory is the repository root) rewrite `/api/*` and `/uploads/*` to Render and provide the SPA fallback `(.*) -> /index.html` so direct visits to `/login`, `/team`, and `/admin/co-founders` return 200 instead of 404.
 
 Emergency override without a rebuild: open the site with `?api_url=https://your-backend.example.com/api/v1`, or run `setApiBase('https://...')` from the console. The value is stored in `localStorage.ytgi_api_url`; call `clearApiBase()` to remove it.
 
@@ -47,8 +49,8 @@ Service settings:
 Set these environment variables on the Render service (keep existing secret values):
 
 ```
-FRONTEND_URL=https://youthtransformationguidanceiniti.vercel.app
-CORS_ORIGIN=https://youthtransformationguidanceiniti.vercel.app
+FRONTEND_URL=https://youthtransformationguidanceinitiati.vercel.app
+CORS_ORIGIN=https://youthtransformationguidanceinitiati.vercel.app
 DATABASE_URL=<Neon PostgreSQL connection string>
 JWT_ACCESS_SECRET=<existing secret>
 JWT_REFRESH_SECRET=<existing secret>
