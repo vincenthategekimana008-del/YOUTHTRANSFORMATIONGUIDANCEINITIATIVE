@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, LogIn, ArrowLeft } from 'lucide-react';
 import { getBrandingSettings, resolveAssetUrl } from '../../services/branding';
+import { getApiBase } from '../../services/apiConfig';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ export default function Login() {
       .then((data) => active && setBranding(data || {}))
       .catch(() => {});
     const refresh = () =>
-      getBrandingSettings(true)
+      getBrandingSettings()
         .then((data) => active && setBranding(data || {}))
         .catch(() => {});
     window.addEventListener('ytgi-branding-updated', refresh);
@@ -44,15 +45,7 @@ export default function Login() {
     setError('');
     setLoading(true);
 
-    const configuredBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
-    if (!configuredBase && import.meta.env.PROD) {
-      setError(
-        'Login is unavailable: the production API URL is not configured. Set VITE_API_URL to your backend URL and rebuild the site.'
-      );
-      setLoading(false);
-      return;
-    }
-    const base = configuredBase || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
 
     try {
       const res = await fetch(`${base}/auth/login`, {

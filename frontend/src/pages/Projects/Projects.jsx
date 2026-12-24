@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -15,7 +16,7 @@ export default function Projects() {
   const [activeStatus, setActiveStatus] = useState('ALL');
 
   useEffect(() => {
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
     fetch(`${base}/projects`)
       .then((r) => r.json())
       .then((data) => {

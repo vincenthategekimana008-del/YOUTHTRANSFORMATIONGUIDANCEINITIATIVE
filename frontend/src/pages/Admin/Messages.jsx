@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
 
@@ -7,7 +8,7 @@ export default function AdminMessages() {
   const [selected, setSelected] = useState(null);
 
   const token = localStorage.getItem('ytgi_access_token');
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
   const load = () => {

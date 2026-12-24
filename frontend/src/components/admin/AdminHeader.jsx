@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +13,7 @@ const PAGES = [
   { label: 'Newsletter', path: '/admin/newsletter', icon: 'at-sign', category: 'Pages' },
   { label: 'Social Media', path: '/admin/social-media', icon: 'share-2', category: 'Pages' },
   { label: 'Resources', path: '/admin/resources', icon: 'book-open', category: 'Pages' },
-  { label: 'Co-Founders', path: '/admin/co-founders', icon: 'users-round', category: 'Pages' },
+  { label: 'Co-Founders', path: '/admin/co-founders', icon: 'users-round', category: 'Pages', superAdminOnly: true },
   { label: 'Users', path: '/admin/users', icon: 'users', category: 'Pages' },
   { label: 'Profile', path: '/admin/profile', icon: 'circle-user-round', category: 'Pages' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings', category: 'Pages' },
@@ -66,6 +67,9 @@ export default function AdminHeader({ currentPage }) {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const user = JSON.parse(localStorage.getItem('ytgi_user') || '{}');
+  const visiblePages = PAGES.filter(
+    (p) => !p.superAdminOnly || user.roles?.includes('SUPER_ADMIN')
+  );
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -113,7 +117,7 @@ export default function AdminHeader({ currentPage }) {
   const pendingG = useRef(false);
 
   const token = localStorage.getItem('ytgi_access_token');
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
 
   // Language label from i18n — the current one
   const currentLang = LANGUAGES.find((l) => l.code === i18n.language) || LANGUAGES[0];
@@ -266,7 +270,7 @@ export default function AdminHeader({ currentPage }) {
     const timer = setTimeout(async () => {
       setSearchLoading(true);
       const q = search.toLowerCase();
-      const pages = PAGES.filter((p) => p.label.toLowerCase().includes(q));
+      const pages = visiblePages.filter((p) => p.label.toLowerCase().includes(q));
 
       let students = [];
       let schools = [];
@@ -344,7 +348,7 @@ export default function AdminHeader({ currentPage }) {
     ];
 
     if (!search) {
-      const baseItems = recent.length > 0 ? recent : PAGES.slice(0, 6).map((p) => ({ ...p, category: 'Pages' }));
+      const baseItems = recent.length > 0 ? recent : visiblePages.slice(0, 6).map((p) => ({ ...p, category: 'Pages' }));
       return [...baseItems, ...actionItems];
     }
 

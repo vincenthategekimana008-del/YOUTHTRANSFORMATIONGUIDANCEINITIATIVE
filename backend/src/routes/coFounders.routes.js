@@ -15,11 +15,11 @@ function auth(req, res, next) {
   } catch { return res.status(401).json({ error: 'Invalid token' }); }
 }
 
+// Co-founder profiles are restricted to Super Admins only.
 function canManage(req, res, next) {
   const roles = req.user.roles || [];
-  const allowed = ['SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN', 'CONTENT_MANAGER'];
-  if (!allowed.some((r) => roles.includes(r))) {
-    return res.status(403).json({ error: 'Admin access required' });
+  if (!roles.includes('SUPER_ADMIN')) {
+    return res.status(403).json({ error: 'Super Admin access required' });
   }
   next();
 }

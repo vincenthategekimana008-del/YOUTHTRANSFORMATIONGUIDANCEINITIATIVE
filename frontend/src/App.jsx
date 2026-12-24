@@ -70,6 +70,9 @@ export default function App() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/resources" element={<Resources />} />
         <Route path="/resources/:slug" element={<ResourceDetail />} />
+        <Route path="/team" element={<CoFounders />} />
+        <Route path="/team/:slug" element={<CoFounderDetail />} />
+        {/* Legacy aliases for existing co-founder links */}
         <Route path="/co-founders" element={<CoFounders />} />
         <Route path="/co-founders/:slug" element={<CoFounderDetail />} />
         <Route path="/news" element={<News />} />

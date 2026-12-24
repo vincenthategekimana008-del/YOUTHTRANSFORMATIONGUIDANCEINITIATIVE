@@ -38,7 +38,7 @@ export default function Header() {
   );
 
   const resourcesItems = [
-    { to: '/journey', label: t('nav.journey') || 'Improved Transformation Journey' },
+    { to: '/journey', label: t('nav.journey') || 'Transformation Journey' },
     { to: '/programs', label: t('nav.programs') || 'Programs' },
     { to: '/projects', label: t('nav.projects') || 'Projects' },
     { to: '/news', label: t('nav.news') || 'News' },
@@ -51,10 +51,12 @@ export default function Header() {
     return location.pathname === basePath || location.pathname.startsWith(basePath + '/');
   });
 
+  // Main navigation is rendered as NAV.slice(0, 3), the Resources dropdown
+  // link, and NAV.slice(4) — six top-level items with no duplicates.
   const NAV = [
     { to: '/', label: t('nav.home') },
-    { to: '/journey', label: t('nav.journey') || 'Improved Transformation Journey' },
     { to: '/about', label: t('nav.about') },
+    { to: '/team', label: t('nav.team') || 'Team' },
     { to: '/resources', label: t('nav.resources') || 'Resources' },
     { to: '/partners', label: t('nav.partners') },
     { to: '/contact', label: t('nav.contact') },
@@ -102,7 +104,7 @@ export default function Header() {
   useEffect(() => {
     let active = true;
     const refresh = () => {
-      getBrandingSettings(true)
+      getBrandingSettings()
         .then((data) => active && setBranding(data || {}))
         .catch(() => {});
     };
@@ -233,7 +235,7 @@ export default function Header() {
             )}
           </div>
 
-          {NAV.slice(3).map((n) => (
+          {NAV.slice(4).map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
@@ -449,7 +451,7 @@ export default function Header() {
             )}
           </div>
 
-          {NAV.slice(3).map((n) => (
+          {NAV.slice(4).map((n) => (
             <NavLink
               key={n.to}
               to={n.to}

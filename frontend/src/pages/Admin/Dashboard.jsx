@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import AdminLayout from '../../components/AdminLayout';
@@ -74,7 +75,7 @@ export default function AdminDashboard() {
 
   const token = localStorage.getItem('ytgi_access_token');
   const user = JSON.parse(localStorage.getItem('ytgi_user') || '{}');
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
   const headers = { Authorization: `Bearer ${token}` };
 
   useEffect(() => {

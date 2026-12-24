@@ -11,6 +11,8 @@ const FOLDER_MAP = {
   'PROGRAMS': process.env.GOFILE_FOLDER_PROGRAMS,
   'PROJECTS': process.env.GOFILE_FOLDER_PROJECTS,
   'CERTIFICATES': process.env.GOFILE_FOLDER_CERTIFICATES,
+  // Co-founder portraits use the configured Gofile root folder (no extra env var).
+  'CO_FOUNDERS': process.env.GOFILE_ROOT_FOLDER_ID,
 };
 
 // Resolve or create a Gofile folder for a given category
@@ -77,7 +79,12 @@ export async function uploadResourceFile({
       },
     });
 
-    return attachment;
+    // Return a directly embeddable URL for PNG/JPG/WEBP/GIF portraits when
+    // Gofile provides one; otherwise fall back to the share page URL.
+    const directUrl =
+      gofileData.directLink || (await gofile.getDirectLink(gofileData.id)) || null;
+
+    return { ...attachment, imageUrl: directUrl };
   } finally {
     // Clean up temp file
     try { fs.unlinkSync(file.path); } catch {}

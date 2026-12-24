@@ -57,5 +57,21 @@ async function createFolder(parentFolderId, folderName) {
   return data.data;
 }
 
-export const gofile = { uploadFile, createFolder };
+// Resolve a direct, embeddable image URL for a Gofile upload when the upload
+// response itself did not include `directLink`.
+async function getDirectLink(fileId) {
+  if (!TOKEN || !fileId) return null;
+  try {
+    const res = await fetch(`${API_URL}/contents/${encodeURIComponent(fileId)}`, {
+      headers: { Authorization: `Bearer ${TOKEN}` },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data?.status === 'ok' ? data?.data?.directLink || null : null;
+  } catch {
+    return null;
+  }
+}
+
+export const gofile = { uploadFile, createFolder, getDirectLink };
 export default gofile;

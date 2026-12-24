@@ -1,7 +1,7 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search, Loader2, AlertCircle, RefreshCw, Check } from 'lucide-react';
 
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 const LEVELS = ['provinces', 'districts', 'sectors', 'cells', 'villages'];
 const LABELS = {
   provinces: 'Province',
@@ -173,7 +173,7 @@ export default function GeoCascadingSelect({ value = {}, onChange, className = '
     setErrors((e) => ({ ...e, [childLevel]: false }));
 
     requestRef.current[key] = true;
-    fetch(`${BASE}/geo/children/${parentType}/${encodeURIComponent(parentId)}`)
+    fetch(`${getApiBase()}/geo/children/${parentType}/${encodeURIComponent(parentId)}`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
@@ -194,7 +194,7 @@ export default function GeoCascadingSelect({ value = {}, onChange, className = '
   // Load provinces on mount.
   useEffect(() => {
     setLoading((l) => ({ ...l, provinces: true }));
-    fetch(`${BASE}/geo/provinces`)
+    fetch(`${getApiBase()}/geo/provinces`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
@@ -274,7 +274,7 @@ export default function GeoCascadingSelect({ value = {}, onChange, className = '
               if (level === 'provinces') {
                 setErrors((e) => ({ ...e, provinces: false }));
                 setLoading((l) => ({ ...l, provinces: true }));
-                fetch(`${BASE}/geo/provinces`)
+                fetch(`${getApiBase()}/geo/provinces`)
                   .then((r) => r.json())
                   .then((d) => setProvinces(Array.isArray(d) ? d : []))
                   .catch(() => setErrors((e) => ({ ...e, provinces: true })))

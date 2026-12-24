@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +42,7 @@ export default function EventDetail() {
     let active = true;
     setLoading(true);
     setError(null);
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
     fetch(`${base}/events/${encodeURIComponent(slug)}`)
       .then(async (r) => {
         const data = await r.json().catch(() => null);

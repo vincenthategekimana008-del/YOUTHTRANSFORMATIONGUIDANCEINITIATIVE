@@ -1,3 +1,4 @@
+import { getApiBase } from '../services/apiConfig.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -52,12 +53,18 @@ export default function Footer() {
   const [subMsg, setSubMsg] = useState('');
 
   useEffect(() => {
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
     fetch(`${base}/social-media`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data) => setLinks(Array.isArray(data) ? data : []))
       .catch(() => setLinksError(true));
     getBrandingSettings().then(setBranding).catch(() => {});
+    const refresh = () =>
+      getBrandingSettings()
+        .then((data) => setBranding(data || {}))
+        .catch(() => {});
+    window.addEventListener('ytgi-branding-updated', refresh);
+    return () => window.removeEventListener('ytgi-branding-updated', refresh);
   }, []);
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -72,7 +79,7 @@ export default function Footer() {
     }
     setSubStatus('sending');
     try {
-      const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+      const base = getApiBase();
       const res = await fetch(`${base}/newsletter/subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -149,7 +156,7 @@ export default function Footer() {
               {[
                 { to: '/', label: 'Home' },
                 { to: '/about', label: 'About' },
-                { to: '/co-founders', label: 'Co-Founders' },
+                { to: '/team', label: 'Team' },
                 { to: '/journey', label: 'Transformation Journey' },
                 { to: '/programs', label: 'Programs' },
                 { to: '/projects', label: 'Projects' },

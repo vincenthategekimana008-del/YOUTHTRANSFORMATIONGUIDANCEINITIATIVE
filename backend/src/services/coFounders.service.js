@@ -62,7 +62,9 @@ export async function listPublic({ search } = {}) {
   // Use raw SQL for resilience (avoids Prisma client delegate mismatch on this model).
   const q = search ? `%${String(search).trim()}%` : null;
   const rows = await prisma.$queryRawUnsafe(
-    `SELECT id::text, slug, full_name, display_name, profile_photo, current_position, professional_headline, short_bio, expertise, is_featured
+    `SELECT id::text, slug, full_name, display_name, profile_photo, professional_title,
+            current_position, professional_headline, short_bio, full_bio,
+            current_responsibilities, expertise, is_featured, display_order
      FROM co_founders
      WHERE status = 'PUBLISHED' AND visibility = 'PUBLIC'
        AND ($1::text IS NULL OR full_name ILIKE $1 OR COALESCE(display_name,'') ILIKE $1 OR COALESCE(professional_headline,'') ILIKE $1)
@@ -76,6 +78,7 @@ export async function listPublic({ search } = {}) {
       `SELECT id::text, co_founder_id::text as co_founder_id, platform, profile_url, label
        FROM co_founder_social_links
        WHERE co_founder_id = ANY($1::uuid[]) AND is_active = true AND is_public = true
+         AND profile_url IS NOT NULL AND TRIM(profile_url) <> ''
        ORDER BY display_order ASC`,
       ids
     );
@@ -97,7 +100,7 @@ export async function getPublicBySlug(slug) {
     prisma.$queryRawUnsafe(`SELECT * FROM co_founder_skills WHERE co_founder_id=$1::uuid ORDER BY display_order ASC`, id),
     prisma.$queryRawUnsafe(`SELECT * FROM co_founder_achievements WHERE co_founder_id=$1::uuid ORDER BY display_order ASC`, id),
     prisma.$queryRawUnsafe(`SELECT * FROM co_founder_gallery WHERE co_founder_id=$1::uuid ORDER BY display_order ASC`, id),
-    prisma.$queryRawUnsafe(`SELECT * FROM co_founder_social_links WHERE co_founder_id=$1::uuid AND is_active=true AND is_public=true ORDER BY display_order ASC`, id),
+    prisma.$queryRawUnsafe(`SELECT * FROM co_founder_social_links WHERE co_founder_id=$1::uuid AND is_active=true AND is_public=true AND profile_url IS NOT NULL AND TRIM(profile_url) <> '' ORDER BY display_order ASC`, id),
   ]);
   return { ...row, education, experience, skills, achievements, gallery, social_links };
 }

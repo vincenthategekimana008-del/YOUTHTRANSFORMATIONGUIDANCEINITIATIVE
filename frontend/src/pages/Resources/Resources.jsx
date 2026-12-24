@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, FileText, Search, ArrowRight, Star } from 'lucide-react';
@@ -20,7 +21,7 @@ export default function Resources() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('ALL');
 
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
 
   useEffect(() => {
     setLoading(true);

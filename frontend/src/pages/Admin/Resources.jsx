@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect } from 'react';
 import AdminLayout from '../../components/AdminLayout';
 import { WorkspaceHeader, CommandBar, EmptyState, Skeleton } from '../../components/admin/Workspace';
@@ -19,7 +20,7 @@ export default function AdminResources() {
   const [uploadingFiles, setUploadingFiles] = useState([]);
 
   const token = localStorage.getItem('ytgi_access_token');
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
   const load = () => {

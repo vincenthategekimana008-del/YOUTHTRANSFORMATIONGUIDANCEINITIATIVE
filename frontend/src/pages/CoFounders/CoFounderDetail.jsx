@@ -1,18 +1,21 @@
+import { getApiBase } from '../../services/apiConfig.js';
+import { resolveAssetUrl } from '../../services/branding.js';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, Globe, GraduationCap, Briefcase, Award, Star } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, Globe, GraduationCap, Briefcase, Award, Star, ExternalLink } from 'lucide-react';
 
-const SOCIAL_ICONS = {
-  facebook: 'facebook',
-  instagram: 'instagram',
-  linkedin: 'linkedin',
-  x: 'twitter',
-  youtube: 'youtube',
-  tiktok: 'music-2',
-  whatsapp: 'message-circle',
-  telegram: 'send',
-  website: 'globe',
-  other: 'link',
+const SOCIAL_LABELS = {
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  linkedin: 'LinkedIn',
+  x: 'X',
+  twitter: 'X',
+  youtube: 'YouTube',
+  tiktok: 'TikTok',
+  whatsapp: 'WhatsApp',
+  telegram: 'Telegram',
+  website: 'Website',
+  other: 'Link',
 };
 
 export default function CoFounderDetail() {
@@ -21,7 +24,7 @@ export default function CoFounderDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
 
   useEffect(() => {
     fetch(`${base}/co-founders/${slug}`)
@@ -32,7 +35,7 @@ export default function CoFounderDetail() {
       .then(setCo)
       .catch(() => setError('Profile not found'))
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, base]);
 
   if (loading) {
     return (
@@ -47,8 +50,8 @@ export default function CoFounderDetail() {
       <div className="min-h-screen flex items-center justify-center text-center">
         <div>
           <h2 className="text-2xl font-bold mb-2">{error}</h2>
-          <Link to="/co-founders" className="text-amber-600 font-semibold">
-            ← Back to Co-Founders
+          <Link to="/team" className="text-sky-600 font-semibold">
+            ← Back to Team
           </Link>
         </div>
       </div>
@@ -57,20 +60,20 @@ export default function CoFounderDetail() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <section className="bg-gradient-to-br from-amber-500 via-orange-600 to-orange-700 text-white">
+      <section className="bg-gradient-to-br from-sky-900 via-sky-800 to-indigo-900 text-white">
         <div className="max-w-5xl mx-auto px-4 py-12">
           <Link
-            to="/co-founders"
-            className="inline-flex items-center gap-1 text-sm text-amber-100 hover:text-white mb-8"
+            to="/team"
+            className="inline-flex items-center gap-1 text-sm text-sky-200 hover:text-white mb-8"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Co-Founders
+            <ArrowLeft className="w-4 h-4" /> Back to Team
           </Link>
 
           <div className="flex flex-col md:flex-row items-start md:items-end gap-8">
             <div className="w-40 h-40 rounded-2xl overflow-hidden bg-white/20 shrink-0 shadow-2xl">
-              {co.profile_photo ? (
+              {resolveAssetUrl(co.profile_photo) ? (
                 <img
-                  src={co.profile_photo}
+                  src={resolveAssetUrl(co.profile_photo)}
                   alt={co.full_name}
                   className="w-full h-full object-cover"
                 />
@@ -83,14 +86,17 @@ export default function CoFounderDetail() {
             <div className="flex-1">
               {co.is_featured && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold mb-3">
-                  <Star className="w-3 h-3 fill-white" /> Featured Co-Founder
+                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" /> Featured Team Member
                 </span>
               )}
-              <h1 className="text-3xl md:text-5xl font-bold mb-2">
-                {co.display_name || co.full_name}
-              </h1>
-              {co.current_position && (
-                <p className="text-xl text-amber-100 mb-2">{co.current_position}</p>
+              <h1 className="text-3xl md:text-5xl font-bold mb-2">{co.full_name}</h1>
+              {co.display_name && co.display_name !== co.full_name && (
+                <p className="text-sm text-sky-200 mb-2">{co.display_name}</p>
+              )}
+              {(co.current_position || co.professional_title) && (
+                <p className="text-xl text-sky-100 mb-2">
+                  {co.current_position || co.professional_title}
+                </p>
               )}
               {co.professional_headline && (
                 <p className="text-lg text-white/90">{co.professional_headline}</p>
@@ -101,27 +107,37 @@ export default function CoFounderDetail() {
       </section>
 
       <div className="max-w-5xl mx-auto px-4 py-12 space-y-8">
-        {(co.short_bio || co.full_bio) && (
+        {(co.short_bio || co.full_bio || co.current_responsibilities) && (
           <section className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border">
-            <h2 className="text-2xl font-bold text-amber-600 mb-4">Biography</h2>
+            <h2 className="text-2xl font-bold text-sky-600 dark:text-sky-400 mb-4">Biography</h2>
             {co.short_bio && (
               <p className="text-lg text-slate-700 dark:text-slate-300 mb-4 font-medium">
                 {co.short_bio}
               </p>
             )}
             {co.full_bio && (
-              <p className="text-slate-700 dark:text-slate-300 whitespace-pre-line">
+              <p className="text-slate-700 dark:text-slate-300 whitespace-pre-line mb-4">
                 {co.full_bio}
               </p>
+            )}
+            {co.current_responsibilities && (
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-700">
+                <h3 className="text-sm font-bold text-sky-700 dark:text-sky-300 uppercase tracking-wide mb-2">
+                  Responsibilities at YTGI
+                </h3>
+                <p className="text-slate-700 dark:text-slate-300 whitespace-pre-line">
+                  {co.current_responsibilities}
+                </p>
+              </div>
             )}
           </section>
         )}
 
         {(co.vision || co.personal_statement) && (
-          <section className="bg-amber-50 dark:bg-amber-900/20 rounded-2xl p-8 border border-amber-200 dark:border-amber-800">
+          <section className="bg-sky-50 dark:bg-sky-900/20 rounded-2xl p-8 border border-sky-200 dark:border-sky-800">
             {co.vision && (
               <div className="mb-4">
-                <h3 className="text-sm font-bold text-amber-700 dark:text-amber-400 uppercase mb-2">
+                <h3 className="text-sm font-bold text-sky-700 dark:text-sky-400 uppercase mb-2">
                   Personal Vision
                 </h3>
                 <p className="text-slate-700 dark:text-slate-300 italic">{co.vision}</p>
@@ -129,7 +145,7 @@ export default function CoFounderDetail() {
             )}
             {co.personal_statement && (
               <div>
-                <h3 className="text-sm font-bold text-amber-700 dark:text-amber-400 uppercase mb-2">
+                <h3 className="text-sm font-bold text-sky-700 dark:text-sky-400 uppercase mb-2">
                   Personal Statement
                 </h3>
                 <p className="text-slate-700 dark:text-slate-300">
@@ -142,7 +158,7 @@ export default function CoFounderDetail() {
 
         {co.education?.length > 0 && (
           <section className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border">
-            <h2 className="text-2xl font-bold text-amber-600 mb-4 flex items-center gap-2">
+            <h2 className="text-2xl font-bold text-sky-600 mb-4 flex items-center gap-2">
               <GraduationCap className="w-6 h-6" /> Education
             </h2>
             <div className="space-y-4">
@@ -178,7 +194,7 @@ export default function CoFounderDetail() {
 
         {co.experience?.length > 0 && (
           <section className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border">
-            <h2 className="text-2xl font-bold text-amber-600 mb-4 flex items-center gap-2">
+            <h2 className="text-2xl font-bold text-sky-600 mb-4 flex items-center gap-2">
               <Briefcase className="w-6 h-6" /> Professional Experience
             </h2>
             <div className="space-y-4">
@@ -216,12 +232,12 @@ export default function CoFounderDetail() {
           <div className="grid md:grid-cols-2 gap-6">
             {co.skills?.length > 0 && (
               <section className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border">
-                <h3 className="text-lg font-bold text-amber-600 mb-3">Skills</h3>
+                <h3 className="text-lg font-bold text-sky-600 mb-3">Skills</h3>
                 <div className="flex flex-wrap gap-2">
                   {co.skills.map((s) => (
                     <span
                       key={s.id}
-                      className="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-sm"
+                      className="px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-900/20 text-sky-700 dark:text-sky-400 text-sm"
                     >
                       {s.name}
                     </span>
@@ -231,7 +247,7 @@ export default function CoFounderDetail() {
             )}
             {co.achievements?.length > 0 && (
               <section className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border">
-                <h3 className="text-lg font-bold text-amber-600 mb-3 flex items-center gap-2">
+                <h3 className="text-lg font-bold text-sky-600 mb-3 flex items-center gap-2">
                   <Award className="w-5 h-5" /> Achievements
                 </h3>
                 <div className="space-y-2">
@@ -251,15 +267,15 @@ export default function CoFounderDetail() {
 
         {co.gallery?.length > 0 && (
           <section className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border">
-            <h2 className="text-2xl font-bold text-amber-600 mb-4">Gallery</h2>
+            <h2 className="text-2xl font-bold text-sky-600 mb-4">Gallery</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {co.gallery.map((g) => (
                 <div key={g.id} className="rounded-lg overflow-hidden">
                   {g.media_type === 'VIDEO' ? (
-                    <video src={g.media_url} controls className="w-full" />
+                    <video src={resolveAssetUrl(g.media_url)} controls className="w-full" />
                   ) : (
                     <img
-                      src={g.media_url}
+                      src={resolveAssetUrl(g.media_url)}
                       alt={g.caption || ''}
                       className="w-full h-40 object-cover"
                       loading="lazy"
@@ -274,53 +290,66 @@ export default function CoFounderDetail() {
           </section>
         )}
 
-        <section className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border">
-          <h2 className="text-2xl font-bold text-amber-600 mb-4">Connect</h2>
-          <div className="flex flex-wrap gap-3 mb-4">
-            {co.social_links?.map((link) => (
-              <a
-                key={link.id}
-                href={link.profile_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500 text-white font-semibold hover:bg-amber-600 transition"
-              >
-                <i className={`icon-${SOCIAL_ICONS[link.platform] || 'link'} !text-[16px]`} />
-                {link.label || link.platform}
-              </a>
-            ))}
-          </div>
-          {co.show_contact_publicly && (
-            <div className="space-y-2 pt-4 border-t">
-              {co.contact_email && (
-                <a
-                  href={`mailto:${co.contact_email}`}
-                  className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-amber-600"
-                >
-                  <Mail className="w-4 h-4" /> {co.contact_email}
-                </a>
+        {(() => {
+          const links = (co.social_links || []).filter(
+            (link) => link.profile_url && String(link.profile_url).trim() !== ''
+          );
+          const hasContact =
+            co.show_contact_publicly &&
+            (co.contact_email || co.contact_phone || co.personal_website);
+          if (!links.length && !hasContact) return null;
+          return (
+            <section className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border">
+              <h2 className="text-2xl font-bold text-sky-600 dark:text-sky-400 mb-4">Connect</h2>
+              {links.length > 0 && (
+                <div className="flex flex-wrap gap-3 mb-4">
+                  {links.map((link) => (
+                    <a
+                      key={link.id || link.profile_url}
+                      href={link.profile_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-600 text-white font-semibold hover:bg-sky-700 transition"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      {link.label || SOCIAL_LABELS[String(link.platform || '').toLowerCase()] || link.platform || 'Website'}
+                    </a>
+                  ))}
+                </div>
               )}
-              {co.contact_phone && (
-                <a
-                  href={`tel:${co.contact_phone}`}
-                  className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-amber-600"
-                >
-                  <Phone className="w-4 h-4" /> {co.contact_phone}
-                </a>
+              {hasContact && (
+                <div className={`space-y-2 ${links.length ? 'pt-4 border-t border-slate-100 dark:border-slate-700' : ''}`}>
+                  {co.contact_email && (
+                    <a
+                      href={`mailto:${co.contact_email}`}
+                      className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-sky-600"
+                    >
+                      <Mail className="w-4 h-4" /> {co.contact_email}
+                    </a>
+                  )}
+                  {co.contact_phone && (
+                    <a
+                      href={`tel:${co.contact_phone}`}
+                      className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-sky-600"
+                    >
+                      <Phone className="w-4 h-4" /> {co.contact_phone}
+                    </a>
+                  )}
+                  {co.personal_website && (
+                    <a
+                      href={co.personal_website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-sky-600"
+                    >
+                      <Globe className="w-4 h-4" /> {co.personal_website}
+                    </a>
+                  )}
+                </div>
               )}
-              {co.personal_website && (
-                <a
-                  href={co.personal_website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-amber-600"
-                >
-                  <Globe className="w-4 h-4" /> {co.personal_website}
-                </a>
-              )}
-            </div>
-          )}
-        </section>
+            </section>
+          );
+        })()}
       </div>
     </div>
   );

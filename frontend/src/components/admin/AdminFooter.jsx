@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -39,7 +40,7 @@ export default function AdminFooter() {
 
   const checkHealth = async (manual = false) => {
     if (manual) setRefreshing(true);
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
 
     // API health
     try {

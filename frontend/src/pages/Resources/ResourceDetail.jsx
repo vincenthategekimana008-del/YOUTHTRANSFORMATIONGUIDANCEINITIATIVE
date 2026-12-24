@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Download, FileText, Calendar } from 'lucide-react';
@@ -8,7 +9,7 @@ export default function ResourceDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
 
   useEffect(() => {
     fetch(`${base}/resources/${slug}`)

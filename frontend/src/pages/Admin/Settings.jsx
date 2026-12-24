@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import AdminLayout from '../../components/AdminLayout';
 import { WorkspaceHeader } from '../../components/admin/Workspace';
@@ -190,7 +191,7 @@ export default function AdminSettings() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const token = localStorage.getItem('ytgi_access_token');
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
   const saveTimers = useRef({});

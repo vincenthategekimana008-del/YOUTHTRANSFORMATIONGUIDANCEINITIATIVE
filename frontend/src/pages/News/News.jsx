@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +19,7 @@ export default function News() {
     let active = true;
     setLoading(true);
     setError(null);
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
     fetch(`${base}/news?lang=${lang}`)
       .then((r) => r.json())
       .then((data) => {

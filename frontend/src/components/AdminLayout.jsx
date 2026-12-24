@@ -1,3 +1,4 @@
+import { getApiBase } from '../services/apiConfig.js';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AdminHeader from './admin/AdminHeader';
@@ -41,7 +42,7 @@ const MENU_GROUPS = [
       { label: 'Events', path: '/admin/events', icon: 'calendar-days' },
       { label: 'Social Media', path: '/admin/social-media', icon: 'share-2' },
       { label: 'Resources', path: '/admin/resources', icon: 'book-open' },
-      { label: 'Co-Founders', path: '/admin/co-founders', icon: 'users-round' },
+      { label: 'Co-Founders', path: '/admin/co-founders', icon: 'users-round', superAdminOnly: true },
     ],
   },
   {
@@ -65,6 +66,11 @@ export default function AdminLayout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('ytgi_user') || '{}');
+  const isSuperAdmin = !!user.roles?.includes('SUPER_ADMIN');
+  const visibleGroups = MENU_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((item) => !item.superAdminOnly || isSuperAdmin),
+  })).filter((g) => g.items.length > 0);
 
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem('ytgi_sidebar_collapsed') === 'true'
@@ -99,7 +105,7 @@ export default function AdminLayout({ children }) {
 
   const userMenuRef = useRef(null);
   const token = localStorage.getItem('ytgi_access_token');
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
   const logoUrl = resolveAssetUrl(branding['branding.logo_url']);
 
   useEffect(() => {
@@ -108,7 +114,7 @@ export default function AdminLayout({ children }) {
       .then((data) => active && setBranding(data || {}))
       .catch(() => {});
     const refresh = () =>
-      getBrandingSettings(true)
+      getBrandingSettings()
         .then((data) => active && setBranding(data || {}))
         .catch(() => {});
     window.addEventListener('ytgi-branding-updated', refresh);
@@ -386,9 +392,9 @@ export default function AdminLayout({ children }) {
             </div>
           )}
 
-          {MENU_GROUPS.map(renderGroup)}
+          {visibleGroups.map(renderGroup)}
 
-          {searchQuery && MENU_GROUPS.every((g) => g.items.filter(matchesSearch).length === 0) && (
+          {searchQuery && visibleGroups.every((g) => g.items.filter(matchesSearch).length === 0) && (
             <div className="px-4 py-8 text-center text-xs text-indigo-400/70">
               No items match "{searchQuery}"
             </div>

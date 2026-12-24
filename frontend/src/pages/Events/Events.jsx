@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -42,7 +43,7 @@ export default function Events() {
     let active = true;
     setLoading(true);
     setError(null);
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
     const params = new URLSearchParams({ scope, limit: '60' });
     if (category !== 'ALL') params.set('category', category);
     fetch(`${base}/events?${params}`)

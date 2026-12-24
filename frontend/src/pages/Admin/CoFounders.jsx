@@ -1,6 +1,9 @@
-import { useState, useEffect } from 'react';
+import { getApiBase } from '../../services/apiConfig.js';
+import { resolveAssetUrl } from '../../services/branding.js';
+import { useState, useEffect, useCallback } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import AdminLayout from '../../components/AdminLayout';
-import { WorkspaceHeader, CommandBar, EmptyState, Skeleton } from '../../components/admin/Workspace';
+import { WorkspaceHeader, CommandBar, EmptyState } from '../../components/admin/Workspace';
 
 const SOCIAL_PLATFORMS = [
   { key: 'facebook', label: 'Facebook', icon: 'facebook' },
@@ -161,26 +164,48 @@ export default function AdminCoFounders() {
   const [gallery, setGallery] = useState([]);
   const [socialLinks, setSocialLinks] = useState([]);
   const [nestedModal, setNestedModal] = useState(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
 
+  const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem('ytgi_user') || '{}');
+  const isSuperAdmin = !!user.roles?.includes('SUPER_ADMIN');
   const token = localStorage.getItem('ytgi_access_token');
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
-  const showToast = (message, type = 'success') => setToast({ message, type });
+  const showToast = useCallback((message, type = 'success') => setToast({ message, type }), []);
 
-  const load = () => {
+  const load = useCallback(() => {
+    if (!isSuperAdmin) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const params = new URLSearchParams();
     if (search) params.set('search', search);
 
-    fetch(`${base}/admin/co-founders?${params}`, { headers })
-      .then((r) => r.json())
+    fetch(`${base}/admin/co-founders?${params}`, {
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((d) => setCoFounders(Array.isArray(d) ? d : []))
       .catch(() => showToast('Failed to load co-founders', 'error'))
       .finally(() => setLoading(false));
-  };
+  }, [base, token, isSuperAdmin, search, showToast]);
 
-  useEffect(load, [search]);
+  useEffect(() => {
+    if (!token) {
+      navigate('/login', { replace: true });
+      return;
+    }
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) load();
+    });
+    return () => {
+      active = false;
+    };
+  }, [token, navigate, load]);
 
   const loadFullProfile = async (id) => {
     const res = await fetch(`${base}/admin/co-founders/${id}`, { headers });
@@ -244,6 +269,44 @@ export default function AdminCoFounders() {
     await loadFullProfile(co.id);
     setCurrentStep('basic');
     setEditModal({ co });
+  };
+
+  // Upload a portrait via the existing Gofile-backed storage integration.
+  const uploadPhoto = async (file) => {
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.type)) {
+      showToast('Only JPG, PNG, WEBP, or GIF images are allowed.', 'error');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('The image must be 10 MB or smaller.', 'error');
+      return;
+    }
+    setPhotoUploading(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('category', 'CO_FOUNDERS');
+      form.append('fileTitle', file.name);
+      const res = await fetch(`${base}/admin/storage/upload`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Upload failed (HTTP ${res.status})`);
+      const url = data.imageUrl;
+      if (!url) {
+        throw new Error('Upload completed but no direct image link was returned. Paste an image URL instead.');
+      }
+      setForm((prev) => ({ ...prev, profile_photo: url }));
+      showToast('Photo uploaded — save the profile to apply it.');
+    } catch (err) {
+      showToast(err.message || 'Photo upload failed', 'error');
+    } finally {
+      setPhotoUploading(false);
+    }
   };
 
   // ─────────────────────────────────────────────────────────────
@@ -416,6 +479,29 @@ export default function AdminCoFounders() {
   const prevStep = () => setCurrentStep(STEPS[Math.max(0, stepIdx - 1)].key);
   const nextStep = () => setCurrentStep(STEPS[Math.min(STEPS.length - 1, stepIdx + 1)].key);
 
+  if (!isSuperAdmin) {
+    return (
+      <AdminLayout>
+        <main className="p-8 max-w-xl mx-auto">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-8 text-center shadow-sm">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+              Super Admin access required
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
+              Only Super Admins can create, edit, publish, or delete co-founder profiles.
+            </p>
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700"
+            >
+              Back to Dashboard
+            </Link>
+          </div>
+        </main>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout>
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
@@ -485,8 +571,8 @@ export default function AdminCoFounders() {
                 className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-lg transition overflow-hidden"
               >
                 <div className="h-44 bg-gradient-to-br from-amber-500 to-orange-600 relative overflow-hidden">
-                  {c.profile_photo ? (
-                    <img src={c.profile_photo} alt={c.full_name} className="w-full h-full object-cover" />
+                  {resolveAssetUrl(c.profile_photo) ? (
+                    <img src={resolveAssetUrl(c.profile_photo)} alt={c.full_name} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <span className="text-white text-5xl font-bold opacity-40">
@@ -594,8 +680,61 @@ export default function AdminCoFounders() {
                     <Input label="Display Name" value={form.display_name} onChange={(v) => setForm({ ...form, display_name: v })} />
                     <Input label="Professional Title" value={form.professional_title} onChange={(v) => setForm({ ...form, professional_title: v })} />
                     <Input label="Current Position in YTGI" value={form.current_position} onChange={(v) => setForm({ ...form, current_position: v })} />
-                    <Input label="Profile Photo URL" value={form.profile_photo} onChange={(v) => setForm({ ...form, profile_photo: v })} />
                     <Input label="Alternative Photo URL" value={form.alt_photo} onChange={(v) => setForm({ ...form, alt_photo: v })} />
+                  </div>
+
+                  {/* Profile photo: upload via existing Gofile storage or paste a URL */}
+                  <div className="grid md:grid-cols-[112px_1fr] gap-4 items-start p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40">
+                    <div className="w-28 h-28 rounded-xl overflow-hidden bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold">
+                      {resolveAssetUrl(form.profile_photo) ? (
+                        <img
+                          src={resolveAssetUrl(form.profile_photo)}
+                          alt={form.full_name || 'Profile preview'}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        (form.full_name || 'YT').slice(0, 1).toUpperCase()
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Profile Photo
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold cursor-pointer hover:bg-amber-600 transition ${photoUploading ? 'opacity-60 pointer-events-none' : ''}`}>
+                          <i className="icon-upload !text-[16px]" />
+                          {photoUploading ? 'Uploading…' : 'Upload Photo'}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            className="hidden"
+                            disabled={photoUploading}
+                            onChange={(e) => {
+                              uploadPhoto(e.target.files?.[0]);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        {resolveAssetUrl(form.profile_photo) && (
+                          <button
+                            type="button"
+                            onClick={() => setForm({ ...form, profile_photo: '' })}
+                            className="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-300 dark:hover:bg-slate-600"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                      <Input
+                        label="Or paste an image URL"
+                        value={form.profile_photo}
+                        onChange={(v) => setForm({ ...form, profile_photo: v })}
+                        placeholder="https://…"
+                      />
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        JPG, PNG, WEBP, or GIF up to 10 MB. Uploads use the YTGI Gofile storage integration.
+                      </p>
+                    </div>
                   </div>
 
                   {/* Nationality dropdown */}

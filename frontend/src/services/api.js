@@ -1,15 +1,18 @@
 import axios from 'axios';
+import { getApiBase } from './apiConfig';
 
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
-
+// The base is resolved on every request so a runtime override (or a corrected
+// deployment env var) takes effect without reloading the module.
 export const api = axios.create({
-  baseURL: BASE,
-  timeout: 15000,
+  baseURL: getApiBase(),
+  // Render's free tier can take ~50s to wake up from a cold start.
+  timeout: 60000,
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Attach JWT if present
+// Keep the base in sync and attach JWT if present.
 api.interceptors.request.use((config) => {
+  config.baseURL = getApiBase();
   const token = localStorage.getItem('ytgi_access_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

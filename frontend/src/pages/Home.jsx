@@ -1,3 +1,5 @@
+import { getApiBase } from '../services/apiConfig.js';
+import { resolveAssetUrl } from '../services/branding.js';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
@@ -46,7 +48,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
     setLoading(true);
     setLoadError('');
     Promise.allSettled([
@@ -458,7 +460,7 @@ export default function Home() {
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">Co-Founders</h2>
               <p className="text-gray-600 dark:text-gray-400">The people behind Youth Transformation Global Pathways.</p>
             </div>
-            <Link to="/co-founders" className="inline-flex items-center gap-2 text-sky-600 font-semibold hover:gap-3 transition-all">View all co-founders <ArrowRight className="w-5 h-5" /></Link>
+            <Link to="/team" className="inline-flex items-center gap-2 text-sky-600 font-semibold hover:gap-3 transition-all">Meet the team <ArrowRight className="w-5 h-5" /></Link>
           </div>
           {loading ? (
             <div className="grid md:grid-cols-3 gap-4">{[1,2,3].map((i)=><div key={i} className="h-48 rounded-xl bg-gray-100 dark:bg-slate-800 animate-pulse" />)}</div>
@@ -467,9 +469,9 @@ export default function Home() {
           ) : (
             <div className="grid md:grid-cols-3 gap-6">
               {coFounders.map((c) => (
-                <Link key={c.id} to={`/co-founders/${c.slug}`} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700 p-5 hover:shadow-md transition block">
+                <Link key={c.id} to={`/team/${c.slug}`} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700 p-5 hover:shadow-md transition block">
                   <div className="flex items-center gap-4">
-                    {c.profile_photo ? <img src={c.profile_photo} alt={c.full_name} className="w-16 h-16 rounded-full object-cover border border-gray-200 dark:border-slate-700" loading="lazy" /> : <div className="w-16 h-16 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-lg">{(c.full_name||'C').slice(0,1)}</div>}
+                    {resolveAssetUrl(c.profile_photo) ? <img src={resolveAssetUrl(c.profile_photo)} alt={c.full_name} className="w-16 h-16 rounded-full object-cover border border-gray-200 dark:border-slate-700" loading="lazy" /> : <div className="w-16 h-16 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-lg">{(c.full_name||'C').slice(0,1)}</div>}
                     <div className="min-w-0">
                       <h3 className="font-bold text-gray-900 dark:text-white truncate">{c.display_name || c.full_name}</h3>
                       <p className="text-sm text-sky-600 line-clamp-2">{c.professional_title || c.role_in_founding || 'Co-Founder'}</p>

@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AdminLayout from '../../components/AdminLayout';
@@ -10,7 +11,7 @@ export default function AdminStudentDetail() {
   const [error, setError] = useState('');
 
   const token = localStorage.getItem('ytgi_access_token');
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const base = getApiBase();
 
   useEffect(() => {
     fetch(`${base}/admin/students/${id}/full`, {

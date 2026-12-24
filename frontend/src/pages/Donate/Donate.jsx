@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -41,7 +42,7 @@ export default function Donate() {
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+    const base = getApiBase();
     fetch(`${base}/donate/info`)
       .then((r) => r.json())
       .then((data) => {
@@ -57,7 +58,7 @@ export default function Donate() {
     setStatus('sending');
     setMsg('');
     try {
-      const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+      const base = getApiBase();
       const res = await fetch(`${base}/donate/intent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

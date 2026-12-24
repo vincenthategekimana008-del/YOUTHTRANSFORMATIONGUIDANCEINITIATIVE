@@ -1,3 +1,4 @@
+import { getApiBase } from '../../services/apiConfig.js';
 ﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -50,7 +51,7 @@ export default function BecomePartner() {
     setMsg('');
 
     try {
-      const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+      const base = getApiBase();
       const res = await fetch(`${base}/become-a-partner`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

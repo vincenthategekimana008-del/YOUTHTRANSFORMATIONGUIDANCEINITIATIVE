@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Link2, Upload, Check, AlertCircle, Loader2, Trash2,
 } from 'lucide-react';
-import { getBrandingSettings, resolveAssetUrl } from '../../services/branding';
+import { getBrandingSettings, resolveAssetUrl, setBrandingSettings } from '../../services/branding';
 
 const LOGO_KEY = 'branding.logo_url';
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -68,12 +68,12 @@ export default function LogoManager({ value, base, headers, onSaved }) {
 
   const applyResult = async (newValue, message) => {
     onSaved(LOGO_KEY, newValue);
-    try {
-      await getBrandingSettings(true);
-    } catch {
-      // The cache will refresh on the next page load; the saved value is already stored.
-    }
-    window.dispatchEvent(new CustomEvent('ytgi-branding-updated'));
+    // Publish the new value to the shared cache first, then tell every mounted
+    // logo slot (header, footer, login, admin sidebar) to re-render immediately.
+    setBrandingSettings({ ...(await getBrandingSettings()), [LOGO_KEY]: newValue });
+    window.dispatchEvent(
+      new CustomEvent('ytgi-branding-updated', { detail: { [LOGO_KEY]: newValue } })
+    );
     setNotice(message);
     setError('');
     clearFile();

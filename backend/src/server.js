@@ -54,21 +54,33 @@ app.set('json replacer', (_key, value) =>
 // ─────────────────────────────────────────────────────────────
 // MIDDLEWARE
 // ─────────────────────────────────────────────────────────────
-const configuredOrigins = (process.env.CORS_ORIGIN || '')
-  .split(',')
+// Explicit allowlist (never '*' with credentials). Defaults cover local dev and
+// the production Vercel frontend; FRONTEND_URL / CORS_ORIGIN can extend it.
+const defaultOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:3000',
+  'http://127.0.0.1:5173',
+  'https://youthtransformationguidanceiniti.vercel.app',
+  /^https:\/\/youthtransformationguidanceiniti-[a-z0-9-]+\.vercel\.app$/,
+];
+
+const envOrigins = [process.env.FRONTEND_URL, process.env.CORS_ORIGIN]
+  .filter(Boolean)
+  .flatMap((value) => String(value).split(','))
   .map((origin) => origin.trim())
-  .filter(Boolean);
+  .filter((origin) => origin && origin !== '*');
+
+const allowedOrigins = [...defaultOrigins, ...envOrigins];
 
 app.use(cors({
-  origin: [
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'http://localhost:3000',
-    'http://127.0.0.1:5173',
-    'https://youthtransformationguidanceiniti.vercel.app',
-    /^https:\/\/youthtransformationguidanceiniti-[a-z0-9-]+\.vercel\.app$/,
-    ...configuredOrigins,
-  ],
+  origin(origin, callback) {
+    if (!origin) return callback(null, true); // same-origin or non-browser request
+    const allowed = allowedOrigins.some((entry) =>
+      entry instanceof RegExp ? entry.test(origin) : entry === origin
+    );
+    return callback(null, allowed);
+  },
   credentials: true,
 }));
 app.use(express.json({ limit: '1mb' }));
@@ -78,6 +90,12 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 // ─────────────────────────────────────────────────────────────
 // HEALTH
 // ─────────────────────────────────────────────────────────────
+// Render's default health check path is "/". Answer 200 there too so a
+// root health check never marks an otherwise healthy instance as unhealthy.
+app.get('/', (_req, res) => {
+  res.json({ status: 'ok', service: 'YTGI-backend', time: new Date().toISOString() });
+});
+
 app.get('/api/v1/health', (_req, res) => {
   res.json({ status: 'ok', service: 'YTGI-backend', time: new Date().toISOString() });
 });
@@ -210,7 +228,8 @@ app.get('/api/v1/public/settings', async (_req, res) => {
     const rows = await prisma.system_settings.findMany({ where: { key: { in: keys } } });
     const out = {};
     for (const row of rows) out[row.key] = row.value;
-    res.set('Cache-Control', 'public, max-age=120');
+    // Branding changes (e.g. a newly uploaded logo) must appear immediately.
+    res.set('Cache-Control', 'no-cache');
     res.json(out);
   } catch (err) {
     res.status(500).json({ error: 'Internal error', message: err.message });
@@ -264,8 +283,10 @@ app.use((err, _req, res, _next) => {
 // ─────────────────────────────────────────────────────────────
 // START
 // ─────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log('YTGI backend listening on http://localhost:' + PORT + '/api/v1');
+// Bind explicitly on all IPv4 interfaces — Render routes IPv4 traffic to the
+// dynamically assigned PORT and does not allow overriding PORT in service env.
+app.listen(PORT, '0.0.0.0', () => {
+  console.log('YTGI backend listening on http://0.0.0.0:' + PORT + '/api/v1');
 });
 
 process.on('SIGINT', async () => {

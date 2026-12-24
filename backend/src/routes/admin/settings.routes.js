@@ -82,7 +82,9 @@ router.post('/admin/settings/logo/upload', auth, superAdminOnly, (req, res) => {
     if (err) return res.status(400).json({ error: err.message || 'Upload failed' });
     if (!req.file) return res.status(400).json({ error: 'No logo file uploaded' });
     try {
-      const fileUrl = `${req.protocol}://${req.get('host')}/uploads/branding/${req.file.filename}`;
+      // Store a host-independent path. The frontend resolves it against the
+      // configured API origin, so the logo works behind proxies and on any domain.
+      const fileUrl = `/uploads/branding/${req.file.filename}`;
       const saved = await prisma.system_settings.upsert({
         where: { key: 'branding.logo_url' },
         update: { value: fileUrl, updated_by: req.user.id, updated_at: new Date() },
